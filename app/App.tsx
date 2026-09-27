@@ -7,6 +7,7 @@ import { HomeScreen } from './src/screens/HomeScreen';
 import { ProfilScreen } from './src/screens/ProfilScreen';
 import { ParametresScreen } from './src/screens/SettingScreen';
 import { GameScreen } from './src/screens/GameScreen';
+import { CourseSelectScreen } from './src/screens/CourseSelectScreen';
 
 // Initialisation du Stack Navigator
 const Stack = createNativeStackNavigator();
@@ -24,7 +25,8 @@ const App = () => {
         }}
       >
         <Stack.Screen name="Accueil" component={HomeScreen} options={{ headerShown: false }} />
-        <Stack.Screen name="Game" component={GameScreen} options={{ title: 'Sélection du parcours' }} />
+        <Stack.Screen name="Game" component={GameScreen} options={{ title: 'Course en cours' }} />
+        <Stack.Screen name="CourseSelect" component={CourseSelectScreen} options={{ title: 'Sélection du parcours' }} />
         <Stack.Screen name="Profil" component={ProfilScreen} options={{ title: 'Dossier Joueur' }} />
         <Stack.Screen name="Paramètres" component={ParametresScreen} options={{ title: 'Réglages' }} />
       </Stack.Navigator>
