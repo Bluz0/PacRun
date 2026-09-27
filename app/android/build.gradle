@@ -6,6 +6,8 @@ buildscript {
         targetSdkVersion = 36
         ndkVersion = "27.1.12297006"
         kotlinVersion = "2.2.0"
+        // On conserve la définition globale
+        playServicesLocationVersion = "20.0.0" 
     }
     repositories {
         google()
@@ -19,3 +21,18 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// AJOUTE CE BLOC ICI :
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    
+    // Force la résolution pour toutes les bibliothèques du projet
+    configurations.all {
+        resolutionStrategy {
+            force "com.google.android.gms:play-services-location:${rootProject.ext.playServicesLocationVersion}"
+        }
+    }
+}

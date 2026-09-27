@@ -24,5 +24,9 @@ Roadmap :
 
 
 Phase 2 :
+npm install react-native-webview
 
-npm install react-native-webview leaflet
+(npm install react-native-webview leaflet) On utilise plus Leaflet
+
+On utilise MapLibre GL JS dans la WebView
+
