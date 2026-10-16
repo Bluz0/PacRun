@@ -31,3 +31,18 @@ npm install react-native-webview
 On utilise MapLibre GL JS dans la WebView
 Tracé : api.openrouteservice.org
 
+GameScreen.tsx : une WebView avec MapLibre. Au lancement, l'app prend ta position GPS et demande le tracé en direct à OpenRouteService
+
+
+src/
+  screens/GameScreen.tsx       l'écran React : GPS → WebView → messages
+  hooks/usePlayerLocation.ts   tout le GPS (permission, position de départ, suivi)
+  game/
+    config.ts                  tous les réglages du jeu au même endroit
+    buildGameHtml.ts           assemble la page web de la carte
+    web/                       le code qui tourne DANS la carte
+      state.ts    variables de la partie      geo.ts      calculs distance / angle
+      track.ts    position sur le tracé       map.ts      carte, brouillard, Pac-Man, tracé
+      hud.ts      score, chrono, flèche       pellets.ts  pastilles + mode pouvoir
+      ghosts.ts   fantômes                    game.ts     boucles, victoire, réception GPS
+      init.ts     démarrage + appel à ORS     styles.ts / markup.ts   CSS et HTML

@@ -1,14 +1,18 @@
 // src/data/courses.ts
 // Données des parcours proposés dans le menu de sélection.
-// Coordonnées approximatives autour du Bourget-du-Lac (73370) : à affiner
-// avec de vrais tests terrain / GPS une fois les zones choisies sur le terrain.
 
-export type GhostZone = {
-  id: string;
-  lat: number;
-  lng: number;
-  radius: number; // mètres
+// Réglages des fantômes poursuivants (générés le long du tracé, derrière le joueur)
+export type GhostConfig = {
+  maxActive: number;                  // nombre max de fantômes en même temps
+  firstSpawnDelaySec: number;         // délai avant la 1re apparition
+  spawnEverySec: [number, number];    // intervalle aléatoire [min, max] entre 2 apparitions
+  spawnDistanceM: [number, number];   // distance aléatoire [min, max] derrière toi (le long du tracé)
+  baseSpeedMps: number;               // vitesse "plancher" du fantôme (m/s), même si tu t'arrêtes
+  pursuitFactor: number;              // part de TON allure que le fantôme copie (0.7 = 70 %)
 };
+// Vitesse fantôme = (baseSpeedMps + pursuitFactor × ta vitesse) × petit facteur aléatoire.
+// Tu lui échappes si ta vitesse > baseSpeedMps / (1 - pursuitFactor).
+// ex : base 0.6 et facteur 0.75 -> il faut tenir plus de 2.4 m/s (~8.6 km/h).
 
 export type Difficulty = 'Facile' | 'Moyen' | 'Difficile';
 
@@ -19,11 +23,10 @@ export type Course = {
   distanceKm: number;   // distance indicative affichée dans le menu
   timeLimitMin: number; // contrainte de temps (chrono du run)
   endZone: { latitude: number; longitude: number };
-  ghostZones: GhostZone[];
+  ghostConfig: GhostConfig;
   description: string;
 };
 
-// Règle utilisée : ~5 min par km (2 km -> 10 min, 3.5 km -> ~18 min, 5 km -> 25 min)
 export const COURSES: Course[] = [
   {
     id: 'tour-du-port',
@@ -32,34 +35,48 @@ export const COURSES: Course[] = [
     distanceKm: 2,
     timeLimitMin: 10,
     endZone: { latitude: 45.655681, longitude: 5.861741 },
-    ghostZones: [{ id: 'g1', lat: 45.6525, lng: 5.8605, radius: 40 }],
-    description: 'Un tour tranquille le long du lac. Un seul fantôme à esquiver.',
+    ghostConfig: {
+      maxActive: 1,
+      firstSpawnDelaySec: 45,
+      spawnEverySec: [40, 70],
+      spawnDistanceM: [120, 180],
+      baseSpeedMps: 0.5,
+      pursuitFactor: 0.6,
+    },
+    description: 'Un tour tranquille le long du lac. Un seul fantôme te court après.',
   },
   {
-    id: 'sentier-buttet',
-    name: 'Sentier de Buttet',
+    id: 'ponton-t',
+    name: 'Ponton en T',
     difficulty: 'Moyen',
     distanceKm: 3.5,
     timeLimitMin: 18,
-    endZone: { latitude: 45.6605, longitude: 5.8735 },
-    ghostZones: [
-      { id: 'g1', lat: 45.654, lng: 5.862, radius: 45 },
-      { id: 'g2', lat: 45.658, lng: 5.869, radius: 50 },
-    ],
-    description: 'Direction la réserve naturelle de Buttet. Deux zones à risque.',
+    endZone: { latitude: 45.662759, longitude: 5.895662 },
+    ghostConfig: {
+      maxActive: 2,
+      firstSpawnDelaySec: 30,
+      spawnEverySec: [30, 55],
+      spawnDistanceM: [100, 160],
+      baseSpeedMps: 0.6,
+      pursuitFactor: 0.7,
+    },
+    description: 'Ponton en T : deux fantômes peuvent te poursuivre en même temps.',
   },
   {
-    id: 'techno-chase',
-    name: 'Techno Chase',
+    id: 'port-memard',
+    name: 'Port Memard',
     difficulty: 'Difficile',
-    distanceKm: 5,
-    timeLimitMin: 25,
-    endZone: { latitude: 45.6395, longitude: 5.8695 },
-    ghostZones: [
-      { id: 'g1', lat: 45.65, lng: 5.861, radius: 45 },
-      { id: 'g2', lat: 45.646, lng: 5.864, radius: 55 },
-      { id: 'g3', lat: 45.642, lng: 5.867, radius: 45 },
-    ],
-    description: "Traversée jusqu'à Technolac. Trois fantômes, chrono serré.",
+    distanceKm: 8,
+    timeLimitMin: 55,
+    endZone: { latitude: 45.709975, longitude: 5.889754 },
+    ghostConfig: {
+      maxActive: 3,
+      firstSpawnDelaySec: 20,
+      spawnEverySec: [25, 45],
+      spawnDistanceM: [80, 140],
+      baseSpeedMps: 0.6,
+      pursuitFactor: 0.75,
+    },
+    description: 'Long parcours le long du lac. Jusqu\'à trois fantômes aux trousses : garde le rythme !',
   },
 ];

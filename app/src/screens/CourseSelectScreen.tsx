@@ -1,7 +1,7 @@
 // src/screens/CourseSelectScreen.tsx
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { COURSES, Difficulty } from '../data/courses';
+import { COURSES, Difficulty } from '../data/courses'; // ajuste le chemin selon ton arbo
 
 const DIFFICULTY_COLOR: Record<Difficulty, string> = {
   Facile: '#3DDC84',
@@ -13,9 +13,9 @@ export const CourseSelectScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        {/* <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
           <Text style={styles.back}>←</Text>
-        </TouchableOpacity> */}
+        </TouchableOpacity>
         <Text style={styles.title}>Choisis ton parcours</Text>
         <View style={{ width: 24 }} />
       </View>
@@ -40,7 +40,7 @@ export const CourseSelectScreen = ({ navigation }: any) => {
             <View style={styles.cardStats}>
               <Text style={styles.stat}>📏 {course.distanceKm} km</Text>
               <Text style={styles.stat}>⏱️ {course.timeLimitMin} min</Text>
-              <Text style={styles.stat}>👻 x{course.ghostZones.length}</Text>
+              <Text style={styles.stat}>👻 x{course.ghostConfig.maxActive}</Text>
             </View>
           </TouchableOpacity>
         ))}
