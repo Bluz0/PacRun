@@ -80,4 +80,4 @@ cd server
 npm run dev     # lance l'API et la redémarre à chaque modification
 npm run seed    # recalcule et réenregistre les parcours (à relancer si tu modifies data/courses.js)
 
-
+Serveur sur Render.
