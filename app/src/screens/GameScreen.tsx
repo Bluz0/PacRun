@@ -16,6 +16,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import { Course, COURSES } from '../data/courses';
 import { usePlayerLocation } from '../hooks/usePlayerLocation';
+import { useGameRoute } from '../hooks/useGameRoute';
 import { buildGameHtml } from '../game/buildGameHtml';
 
 export const GameScreen = ({ route }: any) => {
@@ -23,6 +24,8 @@ export const GameScreen = ({ route }: any) => {
   const course: Course = route?.params?.course ?? COURSES[0]; // recup parcours choisi dans CourseSelect, sinon parcours par défaut
 
   const { location, initialLocation } = usePlayerLocation();
+  // Tracé de la partie : parcours enregistré + approche depuis la position de départ
+  const gameRoute = useGameRoute(course, initialLocation);
 
   // useRef garde une valeur entre deux affichages SANS provoquer de nouvel affichage.
   const webViewRef = useRef<WebView>(null);
@@ -36,11 +39,11 @@ export const GameScreen = ({ route }: any) => {
     );
   }, [location]);
 
-  // La page HTML est construite une seule fois, dès qu'on connaît la position de départ.
+  // La page HTML est construite une seule fois, dès qu'on a la position de départ et le tracé.
   // useMemo évite de la reconstruire (et donc de recharger la carte) à chaque mouvement.
   const html = useMemo(
-    () => (initialLocation ? buildGameHtml(course, initialLocation) : null),
-    [course, initialLocation],
+    () => (initialLocation && gameRoute ? buildGameHtml(course, initialLocation, gameRoute) : null),
+    [course, initialLocation, gameRoute],
   );
 
   // Messages envoyés par la page web (voir notifyApp() dans game/web/game.ts)
@@ -58,11 +61,13 @@ export const GameScreen = ({ route }: any) => {
     }
   };
 
-  // Tant que le GPS n'a pas répondu, on affiche un message d'attente.
+  // Tant que le GPS ou le tracé ne sont pas prêts, on affiche un message d'attente.
   if (!html) {
     return (
       <View style={styles.container}>
-        <Text style={styles.text}>Localisation en cours...</Text>
+        <Text style={styles.text}>
+          {initialLocation ? 'Préparation du parcours...' : 'Localisation en cours...'}
+        </Text>
       </View>
     );
   }

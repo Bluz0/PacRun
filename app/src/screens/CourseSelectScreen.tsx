@@ -1,7 +1,8 @@
 // src/screens/CourseSelectScreen.tsx
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { COURSES, Difficulty } from '../data/courses'; // ajuste le chemin selon ton arbo
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { Difficulty } from '../data/courses';
+import { useCourses } from '../hooks/useCourses';
 
 const DIFFICULTY_COLOR: Record<Difficulty, string> = {
   Facile: '#3DDC84',
@@ -10,6 +11,9 @@ const DIFFICULTY_COLOR: Record<Difficulty, string> = {
 };
 
 export const CourseSelectScreen = ({ navigation }: any) => {
+  // Parcours chargés depuis l'API (ou la copie hors ligne), null pendant le chargement
+  const { courses, source } = useCourses();
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -20,8 +24,14 @@ export const CourseSelectScreen = ({ navigation }: any) => {
         <View style={{ width: 24 }} />
       </View>
 
+      {source !== 'online' && (
+        <Text style={styles.offline}>📡 Hors ligne : parcours enregistrés sur le téléphone</Text>
+      )}
+
+      {!courses && <ActivityIndicator color="#FFD700" size="large" style={styles.loader} />}
+
       <ScrollView contentContainerStyle={styles.list}>
-        {COURSES.map((course) => (
+        {courses?.map((course) => (
           <TouchableOpacity
             key={course.id}
             style={styles.card}
@@ -62,6 +72,8 @@ const styles = StyleSheet.create({
   back: { color: '#FFD700', fontSize: 26, fontWeight: '700' },
   title: { color: '#FFF', fontSize: 20, fontWeight: '800', letterSpacing: 0.5 },
   list: { padding: 20, gap: 16 },
+  offline: { color: '#FFB020', fontSize: 13, textAlign: 'center', marginTop: 4 },
+  loader: { marginTop: 40 },
   card: {
     backgroundColor: '#2A2A35',
     borderRadius: 16,

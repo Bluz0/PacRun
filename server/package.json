@@ -10,6 +10,9 @@
     "seed": "node src/seed.js"
   },
   "license": "ISC",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "cors": "^2.8.6",
     "dotenv": "^18.0.8",

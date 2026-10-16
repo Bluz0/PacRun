@@ -6,6 +6,7 @@ import cors from 'cors';
 import { PORT } from './config.js';
 import { connectDB } from './db.js';
 import { coursesRouter } from './routes/courses.js';
+import { directionsRouter } from './routes/directions.js';
 
 const app = express();
 app.use(cors());          // autorise les appels venant d'autres origines
@@ -15,6 +16,7 @@ app.use(express.json());  // lit le JSON envoyé dans le corps des requêtes
 app.get('/health', (req, res) => res.json({ ok: true }));
 
 app.use('/courses', coursesRouter);
+app.use('/directions', directionsRouter);
 
 // Gestion des erreurs : Express 5 transmet ici les erreurs des routes async
 app.use((err, req, res, next) => {

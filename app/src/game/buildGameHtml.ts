@@ -14,14 +14,15 @@
 //   pellets.ts → pastilles et mode pouvoir
 //   ghosts.ts  → apparition et déplacement des fantômes
 //   game.ts    → boucles de jeu, victoire/défaite, réception du GPS
-//   init.ts    → démarrage : calcul de l'itinéraire et mise en place de la carte
+//   init.ts    → démarrage : mise en place du tracé, des pastilles et de Pac-Man
 //
 // Astuce VS Code : l'extension "es6-string-html" colore le code des chaînes
 // précédées de /* js */, /* css */ ou /* html */.
 
 import type { Course } from '../data/courses';
 import type { PlayerLocation } from '../hooks/usePlayerLocation';
-import { GAME_CONFIG, ORS_API_KEY } from './config';
+import type { GameRoute } from './route';
+import { GAME_CONFIG } from './config';
 import { gameStyles } from './web/styles';
 import { gameMarkup } from './web/markup';
 import { stateScript } from './web/state';
@@ -42,16 +43,18 @@ function toJsConstants(values: Record<string, unknown>): string {
     .join('\n');
 }
 
-export function buildGameHtml(course: Course, start: PlayerLocation): string {
+// route : le tracé de la partie, préparé par useGameRoute (approche + parcours)
+export function buildGameHtml(course: Course, start: PlayerLocation, route: GameRoute): string {
   const constants = toJsConstants({
     ...GAME_CONFIG,
-    ORS_API_KEY,
     START_LAT: start.latitude,
     START_LNG: start.longitude,
     END_LAT: course.endZone.latitude,
     END_LNG: course.endZone.longitude,
     TIME_LIMIT_S: course.timeLimitMin * 60,
     GHOST_CFG: course.ghostConfig,
+    ROUTE_COORDS: route.coordinates,
+    ROUTE_STEPS: route.steps,
   });
 
   // L'ordre compte : les constantes et l'état doivent être déclarés avant le reste.

@@ -3,11 +3,6 @@
 // Ces valeurs sont recopiées dans la page web de la carte (voir buildGameHtml.ts),
 // on peut donc les utiliser directement par leur nom dans les fichiers de game/web/.
 
-// Clé OpenRouteService (calcul d'itinéraire).
-// ⚠️ Elle est lisible par n'importe qui dans l'APK : elle passera côté serveur plus tard.
-export const ORS_API_KEY =
-  'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjJkNGU4MTNjYjY2NzQ1YTc4NDFhYzA2NTNjYWJiZmVjIiwiaCI6Im11cm11cjY0In0=';
-
 // Position utilisée si le GPS est refusé ou ne répond pas.
 export const FALLBACK_LOCATION = { latitude: 45.6482, longitude: 5.8596 };
 

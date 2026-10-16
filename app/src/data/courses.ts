@@ -1,5 +1,7 @@
 // src/data/courses.ts
-// Données des parcours proposés dans le menu de sélection.
+// Parcours embarqués dans l'app : utilisés seulement si le serveur n'a jamais pu être joint
+// (pas de réseau au premier lancement). Sinon, les parcours viennent de l'API
+// (voir src/services/courseService.ts). Garder ces données alignées avec server/src/data/courses.js.
 
 // Réglages des fantômes poursuivants (générés le long du tracé, derrière le joueur)
 export type GhostConfig = {
@@ -32,7 +34,7 @@ export const COURSES: Course[] = [
     id: 'tour-du-port',
     name: 'Tour du Port',
     difficulty: 'Facile',
-    distanceKm: 2,
+    distanceKm: 2.3,
     timeLimitMin: 10,
     endZone: { latitude: 45.655681, longitude: 5.861741 },
     ghostConfig: {
@@ -49,7 +51,7 @@ export const COURSES: Course[] = [
     id: 'ponton-t',
     name: 'Ponton en T',
     difficulty: 'Moyen',
-    distanceKm: 3.5,
+    distanceKm: 4.4,
     timeLimitMin: 18,
     endZone: { latitude: 45.662759, longitude: 5.895662 },
     ghostConfig: {
@@ -66,7 +68,7 @@ export const COURSES: Course[] = [
     id: 'port-memard',
     name: 'Port Memard',
     difficulty: 'Difficile',
-    distanceKm: 8,
+    distanceKm: 10.1,
     timeLimitMin: 55,
     endZone: { latitude: 45.709975, longitude: 5.889754 },
     ghostConfig: {
