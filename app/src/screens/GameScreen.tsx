@@ -19,8 +19,8 @@ import { usePlayerLocation } from '../hooks/usePlayerLocation';
 import { buildGameHtml } from '../game/buildGameHtml';
 
 export const GameScreen = ({ route }: any) => {
-  // Le parcours choisi est passé par CourseSelectScreen via navigation.navigate('Game', { course })
-  const course: Course = route?.params?.course ?? COURSES[0];
+
+  const course: Course = route?.params?.course ?? COURSES[0]; // recup parcours choisi dans CourseSelect, sinon parcours par défaut
 
   const { location, initialLocation } = usePlayerLocation();
 

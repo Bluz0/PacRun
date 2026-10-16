@@ -1,3 +1,6 @@
 node_modules/
 # Brud Code workspace history
 .brud/
+
+# Secrets (adresse MongoDB, clés API)
+.env

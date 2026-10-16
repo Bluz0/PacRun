@@ -1,49 +1,35 @@
+// src/server.js
+// Point d'entrée de l'API. Lancer avec : npm run dev (redémarre à chaque modification)
+
 import express from 'express';
-import path from "path";
-import { fileURLToPath } from "url";
-
-import mongoose from 'mongoose';
 import cors from 'cors';
-import dotenv from 'dotenv';
+import { PORT } from './config.js';
+import { connectDB } from './db.js';
+import { coursesRouter } from './routes/courses.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
-
-// Config express 
 const app = express();
-app.use(express.json());
-app.use(cors());
+app.use(cors());          // autorise les appels venant d'autres origines
+app.use(express.json());  // lit le JSON envoyé dans le corps des requêtes
 
-app.listen(3001, () => {
-  console.log('Server is running on port 3001');
+// Petite route pour vérifier que l'API répond
+app.get('/health', (req, res) => res.json({ ok: true }));
+
+app.use('/courses', coursesRouter);
+
+// Gestion des erreurs : Express 5 transmet ici les erreurs des routes async
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Erreur serveur' });
 });
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGO_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-.then(() => console.log('MongoDB connected'))
-.catch(err => console.error('MongoDB connection error:', err));
-
-
-app.get('/parcours', (req, res) => {
-  res.json({
-    type: 'Feature', // test GeoJSON Feature, feature sert a representer un objet geographique
-    properties: {
-      name: 'Parcours test',
-      distance: '1.2 km',
-    },
-    geometry: { // test GeoJSON LineString
-      type: 'LineString',
-      coordinates: [
-        [2.3522, 48.8566],
-        [2.3545, 48.8578],
-        [2.3571, 48.8592],
-        [2.3594, 48.8605],
-      ],
-    },
+// On se connecte à la base AVANT d'accepter des requêtes
+try {
+  await connectDB();
+  // '0.0.0.0' : accessible depuis le téléphone sur le même Wi-Fi, pas seulement depuis le PC
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 API PacRun sur http://localhost:${PORT}`);
   });
-});
+} catch (err) {
+  console.error('❌ Connexion MongoDB impossible :', err.message);
+  process.exit(1);
+}
