@@ -40,7 +40,7 @@ export const stateScript = /* js */ `
   let lastPlayerIdx = 0;        // index du point du tracé le plus proche du joueur
   let playerProgress = 0;       // distance parcourue le long du tracé (m)
 
-  // --- Fantômes : { progress, factor, marker, el } ---
+  // --- Fantômes : { p (personnalité), from, to, s, len (position dans le graphe des rues), factor, marker, el } ---
   let ghosts = [];
   let nextSpawnAt = Date.now() + GHOST_CFG.firstSpawnDelaySec * 1000;
   let graceUntil = 0;           // immunité jusqu'à cette heure (ms)

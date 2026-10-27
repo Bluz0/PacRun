@@ -13,6 +13,7 @@
 
 export const mapScript = /* js */ `
   let map = null; // créée par createMap(), une fois le fichier de carte chargé
+  let offlineArchive = null; // le fichier chambery.pmtiles (aussi lu par graph.ts pour les rues)
 
   // Lit le fichier chambery.pmtiles (stocké dans l'app) et le rend utilisable par MapLibre
   // via des adresses "pmtiles://chambery". Renvoie true si tout s'est bien passé.
@@ -32,6 +33,7 @@ export const mapScript = /* js */ `
             return Promise.resolve({ data: buffer.slice(offset, offset + length) });
           }
         });
+        offlineArchive = archive;
         const protocol = new pmtiles.Protocol();
         protocol.add(archive);
         maplibregl.addProtocol('pmtiles', protocol.tile);

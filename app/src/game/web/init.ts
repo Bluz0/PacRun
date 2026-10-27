@@ -31,6 +31,10 @@ export const initScript = /* js */ `
       // C'est prêt : React Native peut commencer à envoyer les positions GPS
       updateHUD();
       startedAt = Date.now(); // le chrono de la partie démarre maintenant
+
+      // Graphe des rues pour les fantômes : construit en arrière-plan (les fantômes
+      // n'apparaissent qu'une fois qu'il est prêt, voir maybeSpawnGhost)
+      buildRoadGraph();
       notifyApp('map-ready');
     });
   });

@@ -11,8 +11,10 @@
 //   track.ts   → position du joueur le long du tracé
 //   map.ts     → création de la carte, du brouillard, de Pac-Man, du tracé
 //   hud.ts     → affichage : score, chrono, flèche de direction, messages
+//   mvt.ts     → lecture des rues dans les tuiles de la carte
+//   graph.ts   → graphe des rues (le "labyrinthe" des fantômes)
 //   pellets.ts → pastilles et mode pouvoir
-//   ghosts.ts  → apparition et déplacement des fantômes
+//   ghosts.ts  → fantômes : déplacement dans les rues, personnalités, modes
 //   game.ts    → boucles de jeu, victoire/défaite, réception du GPS
 //   init.ts    → démarrage : mise en place du tracé, des pastilles et de Pac-Man
 //
@@ -31,6 +33,8 @@ import { geoScript } from './web/geo';
 import { trackScript } from './web/track';
 import { mapScript } from './web/map';
 import { hudScript } from './web/hud';
+import { mvtScript } from './web/mvt';
+import { graphScript } from './web/graph';
 import { pelletsScript } from './web/pellets';
 import { ghostsScript } from './web/ghosts';
 import { gameScript } from './web/game';
@@ -68,6 +72,8 @@ export function buildGameHtml(course: Course, start: PlayerLocation, route: Game
     trackScript,
     mapScript,
     hudScript,
+    mvtScript,
+    graphScript,
     pelletsScript,
     ghostsScript,
     gameScript,

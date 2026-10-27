@@ -37,4 +37,15 @@ export const GAME_CONFIG = {
   GHOST_TIME_PENALTY_S: 10,       // secondes perdues
   GHOST_GRACE_MS: 4000,           // immunité après une capture (évite l'enchaînement)
   GHOST_EAT_SCORE: 200,           // bonus si tu manges un fantôme en mode pouvoir
+  GHOST_MIN_SPEED_MPS: 1.8,       // vitesse minimale des fantômes (marche rapide), même si tu t'arrêtes
+  GHOST_FRIGHTENED_SPEED: 0.6,    // vitesse des fantômes apeurés (mode pouvoir), en part de la normale
+  GHOST_SCATTER_OFFSET_M: 150,    // en dispersion, chaque fantôme vise un coin à 150 m de toi
+  // Alternance des modes, en secondes (comme le Pac-Man original) : la dernière ligne dure
+  // jusqu'à la fin de la partie. "scatter" = dispersion (répit), "chase" = chasse.
+  GHOST_MODE_SCHEDULE: [
+    ['scatter', 7], ['chase', 20],
+    ['scatter', 7], ['chase', 20],
+    ['scatter', 5], ['chase', 20],
+    ['scatter', 5], ['chase', 0],
+  ],
 };

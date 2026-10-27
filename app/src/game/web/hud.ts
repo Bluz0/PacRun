@@ -75,12 +75,16 @@ export const hudScript = /* js */ `
       danger.style.opacity = 0;
       return;
     }
-    // Écart avec le fantôme le plus proche (ils sont tous derrière le joueur)
-    let minGap = Infinity;
-    ghosts.forEach(function (g) { minGap = Math.min(minGap, playerProgress - g.progress); });
+    // Distance (à vol d'oiseau) au fantôme le plus proche, et sa couleur
+    let minGap = Infinity, nearest = null;
+    ghosts.forEach(function (g) {
+      const d = ghostDistance(g);
+      if (d < minGap) { minGap = d; nearest = g; }
+    });
 
     chip.style.display = 'block';
     chip.textContent = '👻 ' + Math.max(0, Math.round(minGap)) + ' m';
+    chip.style.borderColor = powerMode ? '#3b3bff' : nearest.p.color;
     chip.classList.toggle('close', minGap < 40 && !powerMode);
     // Vignette : invisible à 60 m et plus, maximale au contact
     danger.style.opacity = powerMode ? 0 : Math.max(0, Math.min(1, (60 - minGap) / 60)) * 0.7;

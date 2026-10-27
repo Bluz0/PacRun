@@ -86,6 +86,8 @@ export const pelletsScript = /* js */ `
 
   // Pendant POWER_MODE_DURATION_MS, Pac-Man devient bleu et peut manger les fantômes.
   function setPowerMode(active) {
+    // Comme dans l'original : les fantômes font demi-tour quand ils deviennent apeurés
+    if (active && !powerMode) ghosts.forEach(reverseGhost);
     powerMode = active;
     pacmanMarker.getElement().classList.toggle('powered', active);
     ghosts.forEach(function (g) { g.el.classList.toggle('ghost-scared', active); });

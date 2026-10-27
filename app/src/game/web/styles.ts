@@ -56,15 +56,15 @@ export const gameStyles = /* css */ `
      L'animation est sur l'élément INTERNE (.ghost-body),
      sinon elle écraserait la position que MapLibre applique au marqueur. */
   .ghost-body {
-    font-size: 32px; line-height: 1;
-    filter: drop-shadow(0 0 8px #FF3366);
+    line-height: 0;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.6));
     animation: ghost-float 0.9s ease-in-out infinite;
   }
   @keyframes ghost-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-  .ghost-scared .ghost-body {
-    filter: hue-rotate(180deg) brightness(1.3) drop-shadow(0 0 8px #7DE3FF);
-    opacity: 0.85;
-  }
+  /* Apeuré (mode pouvoir) : bleu clignotant, comme dans l'original */
+  .ghost-scared .ghost-shape { fill: #3b3bff; }
+  .ghost-scared .ghost-body { animation: ghost-float 0.9s ease-in-out infinite, scared-blink 0.4s steps(2) infinite; }
+  @keyframes scared-blink { 50% { opacity: 0.55; } }
 
   /* ---------- HUD : score, chrono, distance ---------- */
   #hud {
