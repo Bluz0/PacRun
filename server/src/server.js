@@ -11,7 +11,7 @@
 import express from 'express';
 import cors from 'cors';
 import { PORT } from './config.js';
-import { connectDB } from './db.js';
+import { connectDB, isDBConnected } from './db.js';
 import { coursesRouter } from './routes/courses.js';
 import { directionsRouter } from './routes/directions.js';
 import { runsRouter } from './routes/runs.js';
@@ -21,8 +21,8 @@ const app = express();
 app.use(cors());          // autorise les appels venant d'autres origines
 app.use(express.json());  // lit le JSON envoyé dans le corps des requêtes
 
-// Petite route pour vérifier que l'API répond
-app.get('/health', (req, res) => res.json({ ok: true }));
+// Petite route pour vérifier que l'API répond, et si la base est connectée
+app.get('/health', (req, res) => res.json({ ok: true, db: isDBConnected() }));
 
 app.use('/courses', coursesRouter);
 app.use('/directions', directionsRouter);
@@ -43,14 +43,19 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Erreur serveur' });
 });
 
-// On se connecte à la base AVANT d'accepter des requêtes
+// 1. On ouvre le port tout de suite : Render vérifie qu'il s'ouvre dans les premières secondes.
+//    '0.0.0.0' : accessible depuis l'extérieur (téléphone, Render), pas seulement depuis le PC.
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 API PacRun sur http://localhost:${PORT}`);
+});
+
+// 2. Puis on se connecte à la base. Les requêtes arrivées entre-temps attendent
+//    la connexion (Mongoose les met en file). Si elle échoue, on arrête le serveur
+//    avec un message clair : Render affichera l'erreur dans les logs.
 try {
   await connectDB();
-  // '0.0.0.0' : accessible depuis le téléphone sur le même Wi-Fi, pas seulement depuis le PC
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 API PacRun sur http://localhost:${PORT}`);
-  });
 } catch (err) {
   console.error('❌ Connexion MongoDB impossible :', err.message);
+  console.error('   → Vérifie MONGO_URI et la liste "Network Access" dans Atlas (0.0.0.0/0).');
   process.exit(1);
 }
