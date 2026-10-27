@@ -18,4 +18,5 @@ export const API_URL = PROD_URL;
 // Au-delà de ce délai, on considère que le serveur est injoignable.
 // Render (offre gratuite) met le serveur en veille après ~15 min sans visite :
 // le premier appel peut alors prendre 30 à 60 s, le temps qu'il redémarre.
-export const API_TIMEOUT_MS = __DEV__ ? 5000 : 60000;
+// L'API du PC, elle, répond tout de suite : 5 s suffisent.
+export const API_TIMEOUT_MS = API_URL === PROD_URL ? 60000 : 5000;

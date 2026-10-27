@@ -10,6 +10,8 @@ import { GameScreen } from './src/screens/GameScreen';
 import { CourseSelectScreen } from './src/screens/CourseSelectScreen';
 import { UsernameScreen } from './src/screens/UsernameScreen';
 import { getUsername } from './src/services/player';
+import { getCourses } from './src/services/courseService';
+import { flushPendingRuns } from './src/services/runService';
 
 // Initialisation du Stack Navigator
 const Stack = createNativeStackNavigator();
@@ -22,6 +24,10 @@ const App = () => {
 
   useEffect(() => {
     getUsername().then((name) => setInitialRoute(name ? 'Accueil' : 'Username'));
+    // En arrière-plan, dès l'ouverture : télécharge les parcours et leurs tracés
+    // (gardés sur le téléphone pour jouer hors ligne) et envoie les parties en attente.
+    getCourses();
+    flushPendingRuns();
   }, []);
 
   // Pendant la lecture (quelques millisecondes), écran vide aux couleurs de l'app

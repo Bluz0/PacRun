@@ -6,6 +6,7 @@
 
 import { apiGet } from '../api/client';
 import { COURSES as LOCAL_COURSES, Course, Difficulty, GhostConfig } from '../data/courses';
+import { COURSE_ROUTES } from '../data/courseRoutes';
 import type { GameRoute, LngLat, RouteStep } from '../game/route';
 import type { PlayerLocation } from '../hooks/usePlayerLocation';
 import { readFromCache, saveToCache } from './storage';
@@ -60,7 +61,11 @@ export async function getCourses(): Promise<{ courses: Course[]; source: Courses
   }
 }
 
-// Tracé complet d'un parcours (serveur, sinon copie locale). null si jamais téléchargé.
+// Tracé complet d'un parcours :
+//   1. serveur (et copie sur le téléphone)
+//   2. sinon la dernière copie enregistrée sur le téléphone
+//   3. sinon le tracé intégré à l'app (src/data/courseRoutes.ts)
+// null seulement pour un parcours inconnu de l'app et jamais téléchargé.
 export async function getCourseRoute(id: string): Promise<GameRoute | null> {
   try {
     const api = await apiGet<ApiCourse>(`/courses/${id}`);
@@ -68,7 +73,7 @@ export async function getCourseRoute(id: string): Promise<GameRoute | null> {
     await saveToCache(routeKey(id), route);
     return route;
   } catch {
-    return readFromCache<GameRoute>(routeKey(id));
+    return (await readFromCache<GameRoute>(routeKey(id))) ?? COURSE_ROUTES[id] ?? null;
   }
 }
 
