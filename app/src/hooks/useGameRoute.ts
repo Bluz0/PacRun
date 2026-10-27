@@ -38,11 +38,12 @@ async function prepareGameRoute(course: Course, start: PlayerLocation): Promise<
   return prependApproach(approach, remaining);
 }
 
-export function useGameRoute(course: Course, start: PlayerLocation | null) {
+// enabled = false : pas de tracé à préparer (mode quartier)
+export function useGameRoute(course: Course, start: PlayerLocation | null, enabled = true) {
   const [route, setRoute] = useState<GameRoute | null>(null); // null = en préparation
 
   useEffect(() => {
-    if (!start) return; // on attend le GPS
+    if (!start || !enabled) return; // on attend le GPS (ou pas de tracé à préparer)
     let mounted = true;
     prepareGameRoute(course, start).then((r) => {
       if (mounted) setRoute(r);
@@ -50,7 +51,7 @@ export function useGameRoute(course: Course, start: PlayerLocation | null) {
     return () => {
       mounted = false;
     };
-  }, [course, start]);
+  }, [course, start, enabled]);
 
   return route;
 }

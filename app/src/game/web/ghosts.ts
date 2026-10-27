@@ -23,7 +23,8 @@
 // À chaque changement chasse ↔ dispersion, et quand ils deviennent apeurés, ils font demi-tour.
 //
 // Vitesse = (vitesse plancher + une part de TA vitesse) × tempérament (réglages GHOST_CFG,
-// dans src/data/courses.ts), jamais moins de GHOST_MIN_SPEED_MPS : si tu ralentis, ils te rattrapent.
+// dans src/data/courses.ts) × GHOST_SPEED_FACTOR, jamais moins de GHOST_MIN_SPEED_MPS
+// (réglages de src/game/config.ts) : si tu ralentis, ils te rattrapent.
 
 export const ghostsScript = /* js */ `
   const PERSONALITIES = [
@@ -123,12 +124,15 @@ export const ghostsScript = /* js */ `
     return top;
   };
 
-  // Distances depuis "source", limitées à maxDist mètres (au-delà : Infinity)
+  // Distances depuis "source" (un nœud, ou une liste de nœuds : on prend alors le plus
+  // proche d'entre eux), limitées à maxDist mètres (au-delà : Infinity)
   function dijkstra(source, maxDist) {
     const dist = new Float64Array(graph.x.length).fill(Infinity);
     const heap = new MinHeap();
-    dist[source] = 0;
-    heap.push(0, source);
+    (Array.isArray(source) ? source : [source]).forEach(function (s) {
+      dist[s] = 0;
+      heap.push(0, s);
+    });
     while (heap.items.length) {
       const top = heap.pop(), d = top[0], u = top[1];
       if (d > dist[u]) continue; // déjà traité avec une distance plus courte
@@ -304,7 +308,7 @@ export const ghostsScript = /* js */ `
     for (let i = ghosts.length - 1; i >= 0; i--) {
       const g = ghosts[i];
       // Vitesse minimale : sinon, si tu t'arrêtes, ils se traînent depuis l'autre bout du quartier
-      const pursuit = GHOST_CFG.baseSpeedMps + GHOST_CFG.pursuitFactor * playerSpeed;
+      const pursuit = (GHOST_CFG.baseSpeedMps + GHOST_CFG.pursuitFactor * playerSpeed) * GHOST_SPEED_FACTOR;
       let speed = Math.max(GHOST_MIN_SPEED_MPS, pursuit) * g.factor;
       if (powerMode) speed *= GHOST_FRIGHTENED_SPEED;
       advanceGhost(g, speed * dt);

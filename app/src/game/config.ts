@@ -31,13 +31,29 @@ export const GAME_CONFIG = {
   // --- Arrivée ---
   WIN_RADIUS_M: 20,               // distance à l'arrivée pour gagner
 
+  // --- Mode "Quartier libre" (pastilles sur toutes les rues autour du départ) ---
+  QUARTER_RADIUS_M: 300,          // rayon (par les rues) de la zone couverte de pastilles
+  QUARTER_MIN_PELLETS: 50,        // en dessous (quartier peu dense), la zone s'agrandit de 100 m...
+  QUARTER_MAX_RADIUS_M: 600,      // ... jusqu'à ce rayon maximum
+  QUARTER_PELLET_SPACING_M: 35,   // espace entre deux pastilles dans les rues
+  QUARTER_GOAL_RATIO: 0.35,       // part des pastilles à manger pour gagner (35 %)
+  QUARTER_POWER_PELLETS: 4,       // nombre de pastilles de pouvoir, placées sur des carrefours
+
+  // --- Fruits bonus (les deux modes) ---
+  FRUIT_EVERY_SEC: [45, 75],      // intervalle aléatoire entre deux fruits
+  FRUIT_LIFETIME_S: 30,           // durée avant que le fruit disparaisse
+  FRUIT_DISTANCE_M: [80, 200],    // distance d'apparition (par les rues)
+  FRUIT_SCORE: 300,
+  FRUIT_TIME_BONUS_S: 15,
+
   // --- Fantômes ---
   GHOST_CATCH_RADIUS_M: 10,       // écart (le long du tracé) à partir duquel il t'attrape
   GHOST_SCORE_PENALTY: 50,        // pièces perdues quand tu te fais attraper
   GHOST_TIME_PENALTY_S: 10,       // secondes perdues
   GHOST_GRACE_MS: 4000,           // immunité après une capture (évite l'enchaînement)
   GHOST_EAT_SCORE: 200,           // bonus si tu manges un fantôme en mode pouvoir
-  GHOST_MIN_SPEED_MPS: 1.8,       // vitesse minimale des fantômes (marche rapide), même si tu t'arrêtes
+  GHOST_SPEED_FACTOR: 1.25,       // multiplie la vitesse de poursuite de TOUS les parcours (1 = réglages du serveur)
+  GHOST_MIN_SPEED_MPS: 2.0,       // vitesse minimale des fantômes (marche rapide), même si tu t'arrêtes
   GHOST_FRIGHTENED_SPEED: 0.6,    // vitesse des fantômes apeurés (mode pouvoir), en part de la normale
   GHOST_SCATTER_OFFSET_M: 150,    // en dispersion, chaque fantôme vise un coin à 150 m de toi
   // Alternance des modes, en secondes (comme le Pac-Man original) : la dernière ligne dure

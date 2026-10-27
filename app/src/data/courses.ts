@@ -82,3 +82,26 @@ export const COURSES: Course[] = [
     description: 'Long parcours le long du lac. Jusqu\'à trois fantômes aux trousses : garde le rythme !',
   },
 ];
+// ---------- Mode "Quartier libre" ----------
+// Pas de parcours : des pastilles sur toutes les rues autour du joueur (voir game/web/quarter.ts).
+// Ce n'est pas un vrai parcours du serveur : l'identifiant "quartier" est reconnu spécialement
+// par POST /runs (server/src/routes/runs.js) pour enregistrer les parties.
+export const QUARTER_MODE_ID = 'quartier';
+
+export const QUARTER_COURSE: Course = {
+  id: QUARTER_MODE_ID,
+  name: 'Quartier libre',
+  difficulty: 'Moyen',
+  distanceKm: 0,
+  timeLimitMin: 15,
+  endZone: { latitude: 0, longitude: 0 }, // pas d'arrivée : on gagne en mangeant assez de pastilles
+  ghostConfig: {
+    maxActive: 2,
+    firstSpawnDelaySec: 30,
+    spawnEverySec: [30, 55],
+    spawnDistanceM: [100, 160],
+    baseSpeedMps: 0.6,
+    pursuitFactor: 0.7,
+  },
+  description: 'Pas de parcours : mange les pastilles des rues autour de toi, où tu veux.',
+};

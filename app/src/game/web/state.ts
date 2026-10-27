@@ -49,4 +49,7 @@ export const stateScript = /* js */ `
   let pacmanMarker = null;
 
   function isGameOver() { return hasWon || hasLost; }
+
+  // Mode de jeu : 'course' (parcours avec arrivée) ou 'quartier' (pastilles dans toutes les rues)
+  const IS_QUARTER = GAME_MODE === 'quartier';
 `;

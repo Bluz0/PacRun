@@ -15,6 +15,8 @@
 //   graph.ts   → graphe des rues (le "labyrinthe" des fantômes)
 //   pellets.ts → pastilles et mode pouvoir
 //   ghosts.ts  → fantômes : déplacement dans les rues, personnalités, modes
+//   quarter.ts → mode "Quartier libre" : pastilles dans toutes les rues, pilote automatique
+//   fruits.ts  → fruits bonus
 //   game.ts    → boucles de jeu, victoire/défaite, réception du GPS
 //   init.ts    → démarrage : mise en place du tracé, des pastilles et de Pac-Man
 //
@@ -37,6 +39,8 @@ import { mvtScript } from './web/mvt';
 import { graphScript } from './web/graph';
 import { pelletsScript } from './web/pellets';
 import { ghostsScript } from './web/ghosts';
+import { quarterScript } from './web/quarter';
+import { fruitsScript } from './web/fruits';
 import { gameScript } from './web/game';
 import { initScript } from './web/init';
 
@@ -48,10 +52,13 @@ function toJsConstants(values: Record<string, unknown>): string {
     .join('\n');
 }
 
-// route : le tracé de la partie, préparé par useGameRoute (approche + parcours)
-export function buildGameHtml(course: Course, start: PlayerLocation, route: GameRoute): string {
+export type GameMode = 'course' | 'quartier';
+
+// route : le tracé de la partie, préparé par useGameRoute (approche + parcours) ; vide en mode quartier
+export function buildGameHtml(course: Course, start: PlayerLocation, route: GameRoute, mode: GameMode): string {
   const constants = toJsConstants({
     ...GAME_CONFIG,
+    GAME_MODE: mode,
     START_LAT: start.latitude,
     START_LNG: start.longitude,
     END_LAT: course.endZone.latitude,
@@ -76,6 +83,8 @@ export function buildGameHtml(course: Course, start: PlayerLocation, route: Game
     graphScript,
     pelletsScript,
     ghostsScript,
+    quarterScript,
+    fruitsScript,
     gameScript,
     initScript,
   ].join('\n');

@@ -64,6 +64,14 @@ export const gameStyles = /* css */ `
   /* Apeuré (mode pouvoir) : bleu clignotant, comme dans l'original */
   .ghost-scared .ghost-shape { fill: #3b3bff; }
   .ghost-scared .ghost-body { animation: ghost-float 0.9s ease-in-out infinite, scared-blink 0.4s steps(2) infinite; }
+
+  /* ---------- Fruits bonus ---------- */
+  .fruit {
+    font-size: 30px; line-height: 1;
+    filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.9));
+    animation: fruit-pulse 0.8s ease-in-out infinite;
+  }
+  @keyframes fruit-pulse { 50% { transform: scale(1.2); } }
   @keyframes scared-blink { 50% { opacity: 0.55; } }
 
   /* ---------- HUD : score, chrono, distance ---------- */
