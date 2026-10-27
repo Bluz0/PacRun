@@ -6,6 +6,7 @@
     "android": "react-native run-android",
     "api:usb": "adb reverse tcp:3001 tcp:3001",
     "map:build": "node scripts/build-map.mjs",
+    "map:style": "node scripts/build-map.mjs --style-only",
     "courses:snapshot": "node scripts/snapshot-courses.mjs",
     "ios": "react-native run-ios",
     "lint": "eslint .",

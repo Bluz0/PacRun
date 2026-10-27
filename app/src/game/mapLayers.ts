@@ -1,15 +1,16 @@
 // src/game/mapLayers.ts
 // ⚠️ Fichier GÉNÉRÉ par scripts/build-map.mjs (npm run map:build) : ne pas modifier à la main.
-// Calques du style de carte : thème sombre Protomaps, sans textes ni icônes.
+// Calques du style de carte : thème "labyrinthe Pac-Man", sans textes ni icônes.
+// Pour changer les couleurs : pacmanFlavor() dans le script, puis npm run map:style
 
-export const MAP_BACKGROUND = "#34373d";
+export const MAP_BACKGROUND = "#000000";
 
 export const MAP_LAYERS = [
   {
     "id": "background",
     "type": "background",
     "paint": {
-      "background-color": "#34373d"
+      "background-color": "#000000"
     }
   },
   {
@@ -23,7 +24,7 @@ export const MAP_LAYERS = [
     "source": "protomaps",
     "source-layer": "earth",
     "paint": {
-      "fill-color": "#1f1f1f"
+      "fill-color": "#000000"
     }
   },
   {
@@ -127,7 +128,7 @@ export const MAP_LAYERS = [
             ]
           ]
         ],
-        "#192a24",
+        "#000a05",
         [
           "==",
           [
@@ -136,7 +137,7 @@ export const MAP_LAYERS = [
           ],
           "wood"
         ],
-        "#202121",
+        "#000a05",
         [
           "in",
           [
@@ -152,7 +153,7 @@ export const MAP_LAYERS = [
             ]
           ]
         ],
-        "#222323",
+        "#000000",
         [
           "==",
           [
@@ -161,7 +162,7 @@ export const MAP_LAYERS = [
           ],
           "glacier"
         ],
-        "#1c1c1c",
+        "#000000",
         [
           "==",
           [
@@ -170,7 +171,7 @@ export const MAP_LAYERS = [
           ],
           "sand"
         ],
-        "#212123",
+        "#0a0800",
         [
           "in",
           [
@@ -186,8 +187,8 @@ export const MAP_LAYERS = [
             ]
           ]
         ],
-        "#222323",
-        "#1f1f1f"
+        "#020210",
+        "#000000"
       ]
     }
   },
@@ -204,7 +205,7 @@ export const MAP_LAYERS = [
       "playground"
     ],
     "paint": {
-      "fill-color": "#192a24",
+      "fill-color": "#000a05",
       "fill-opacity": 0.7
     }
   },
@@ -219,7 +220,7 @@ export const MAP_LAYERS = [
       "hospital"
     ],
     "paint": {
-      "fill-color": "#252424"
+      "fill-color": "#020210"
     }
   },
   {
@@ -233,7 +234,7 @@ export const MAP_LAYERS = [
       "industrial"
     ],
     "paint": {
-      "fill-color": "#222222"
+      "fill-color": "#020210"
     }
   },
   {
@@ -249,7 +250,7 @@ export const MAP_LAYERS = [
       "college"
     ],
     "paint": {
-      "fill-color": "#262323"
+      "fill-color": "#020210"
     }
   },
   {
@@ -263,7 +264,7 @@ export const MAP_LAYERS = [
       "beach"
     ],
     "paint": {
-      "fill-color": "#28282a"
+      "fill-color": "#0a0800"
     }
   },
   {
@@ -277,7 +278,7 @@ export const MAP_LAYERS = [
       "zoo"
     ],
     "paint": {
-      "fill-color": "#222323"
+      "fill-color": "#020210"
     }
   },
   {
@@ -291,7 +292,7 @@ export const MAP_LAYERS = [
       "aerodrome"
     ],
     "paint": {
-      "fill-color": "#1e1e1e"
+      "fill-color": "#020210"
     }
   },
   {
@@ -305,7 +306,7 @@ export const MAP_LAYERS = [
       "runway"
     ],
     "paint": {
-      "line-color": "#333333",
+      "line-color": "#05051a",
       "line-width": [
         "interpolate",
         [
@@ -336,7 +337,7 @@ export const MAP_LAYERS = [
       "taxiway"
     ],
     "paint": {
-      "line-color": "#333333",
+      "line-color": "#05051a",
       "line-width": [
         "interpolate",
         [
@@ -370,7 +371,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "fill-color": "#333333"
+      "fill-color": "#05051a"
     }
   },
   {
@@ -384,7 +385,7 @@ export const MAP_LAYERS = [
     "source": "protomaps",
     "source-layer": "water",
     "paint": {
-      "fill-color": "#31353f"
+      "fill-color": "#00081f"
     }
   },
   {
@@ -399,7 +400,7 @@ export const MAP_LAYERS = [
       "stream"
     ],
     "paint": {
-      "line-color": "#31353f",
+      "line-color": "#00081f",
       "line-width": 0.5
     }
   },
@@ -415,7 +416,7 @@ export const MAP_LAYERS = [
       "river"
     ],
     "paint": {
-      "line-color": "#31353f",
+      "line-color": "#00081f",
       "line-width": [
         "interpolate",
         [
@@ -446,7 +447,7 @@ export const MAP_LAYERS = [
       "dam"
     ],
     "paint": {
-      "fill-color": "#1e1e1e"
+      "fill-color": "#020210"
     }
   },
   {
@@ -460,7 +461,7 @@ export const MAP_LAYERS = [
       "pier"
     ],
     "paint": {
-      "fill-color": "#333333"
+      "fill-color": "#05051a"
     }
   },
   {
@@ -482,7 +483,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#141414",
+      "line-color": "#0d0d6b",
       "line-gap-width": [
         "interpolate",
         [
@@ -517,7 +518,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#141414",
+      "line-color": "#0d0d6b",
       "line-dasharray": [
         3,
         2
@@ -573,7 +574,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#141414",
+      "line-color": "#0d0d6b",
       "line-dasharray": [
         3,
         2
@@ -632,7 +633,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#141414",
+      "line-color": "#0d0d6b",
       "line-dasharray": [
         3,
         2
@@ -695,7 +696,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#141414",
+      "line-color": "#0d0d6b",
       "line-dasharray": [
         6,
         0.5
@@ -753,7 +754,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#292929",
+      "line-color": "#000000",
       "line-dasharray": [
         4.5,
         0.5
@@ -792,7 +793,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#292929",
+      "line-color": "#000000",
       "line-width": [
         "interpolate",
         [
@@ -830,7 +831,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#292929",
+      "line-color": "#000000",
       "line-width": [
         "interpolate",
         [
@@ -867,7 +868,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#292929",
+      "line-color": "#000000",
       "line-width": [
         "interpolate",
         [
@@ -916,7 +917,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#292929",
+      "line-color": "#000000",
       "line-width": [
         "interpolate",
         [
@@ -951,7 +952,7 @@ export const MAP_LAYERS = [
       "building_part"
     ],
     "paint": {
-      "fill-color": "#111111",
+      "fill-color": "#0a0a33",
       "fill-opacity": 0.5
     }
   },
@@ -966,7 +967,7 @@ export const MAP_LAYERS = [
       "pier"
     ],
     "paint": {
-      "line-color": "#333333",
+      "line-color": "#05051a",
       "line-width": [
         "interpolate",
         [
@@ -1013,7 +1014,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#1f1f1f",
+      "line-color": "#3333ff",
       "line-gap-width": [
         "interpolate",
         [
@@ -1071,7 +1072,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#1f1f1f",
+      "line-color": "#3333ff",
       "line-gap-width": [
         "interpolate",
         [
@@ -1117,7 +1118,7 @@ export const MAP_LAYERS = [
       "is_link"
     ],
     "paint": {
-      "line-color": "#1f1f1f",
+      "line-color": "#3333ff",
       "line-gap-width": [
         "interpolate",
         [
@@ -1173,7 +1174,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#1f1f1f",
+      "line-color": "#3333ff",
       "line-gap-width": [
         "interpolate",
         [
@@ -1235,7 +1236,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#1f1f1f",
+      "line-color": "#3333ff",
       "line-gap-width": [
         "interpolate",
         [
@@ -1298,7 +1299,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#333333",
+      "line-color": "#3a3ad6",
       "line-width": [
         "interpolate",
         [
@@ -1325,7 +1326,7 @@ export const MAP_LAYERS = [
       "is_link"
     ],
     "paint": {
-      "line-color": "#3d3d3d",
+      "line-color": "#000000",
       "line-width": [
         "interpolate",
         [
@@ -1371,7 +1372,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#333333",
+      "line-color": "#000000",
       "line-width": [
         "interpolate",
         [
@@ -1425,9 +1426,9 @@ export const MAP_LAYERS = [
           "zoom"
         ],
         11,
-        "#3d3d3d",
+        "#000000",
         16,
-        "#333333"
+        "#000000"
       ],
       "line-width": [
         "interpolate",
@@ -1472,7 +1473,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#1f1f1f",
+      "line-color": "#3333ff",
       "line-gap-width": [
         "interpolate",
         [
@@ -1527,7 +1528,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#3d3d3d",
+      "line-color": "#000000",
       "line-width": [
         "interpolate",
         [
@@ -1575,7 +1576,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#1f1f1f",
+      "line-color": "#3333ff",
       "line-gap-width": [
         "interpolate",
         [
@@ -1634,7 +1635,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#474747",
+      "line-color": "#000000",
       "line-width": [
         "interpolate",
         [
@@ -1673,7 +1674,7 @@ export const MAP_LAYERS = [
         0.75
       ],
       "line-opacity": 0.5,
-      "line-color": "#000000",
+      "line-color": "#0d0d6b",
       "line-width": [
         "interpolate",
         [
@@ -1703,7 +1704,7 @@ export const MAP_LAYERS = [
       2
     ],
     "paint": {
-      "line-color": "#5b6374",
+      "line-color": "#0d0d6b",
       "line-width": 0.7,
       "line-dasharray": [
         "step",
@@ -1739,7 +1740,7 @@ export const MAP_LAYERS = [
       2
     ],
     "paint": {
-      "line-color": "#5b6374",
+      "line-color": "#0d0d6b",
       "line-width": 0.4,
       "line-dasharray": [
         "step",
@@ -1784,7 +1785,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#2b2b2b",
+      "line-color": "#3333ff",
       "line-gap-width": [
         "interpolate",
         [
@@ -1819,7 +1820,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#1f1f1f",
+      "line-color": "#3333ff",
       "line-gap-width": [
         "interpolate",
         [
@@ -1871,7 +1872,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#1f1f1f",
+      "line-color": "#3333ff",
       "line-gap-width": [
         "interpolate",
         [
@@ -1925,7 +1926,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#1f1f1f",
+      "line-color": "#3333ff",
       "line-gap-width": [
         "interpolate",
         [
@@ -1978,7 +1979,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#333333",
+      "line-color": "#3a3ad6",
       "line-dasharray": [
         2,
         1
@@ -2018,7 +2019,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#333333",
+      "line-color": "#000000",
       "line-width": [
         "interpolate",
         [
@@ -2057,7 +2058,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#333333",
+      "line-color": "#000000",
       "line-width": [
         "interpolate",
         [
@@ -2095,7 +2096,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#3d3d3d",
+      "line-color": "#000000",
       "line-width": [
         "interpolate",
         [
@@ -2139,7 +2140,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#1f1f1f",
+      "line-color": "#3333ff",
       "line-gap-width": [
         "interpolate",
         [
@@ -2196,7 +2197,7 @@ export const MAP_LAYERS = [
       ]
     ],
     "paint": {
-      "line-color": "#474747",
+      "line-color": "#000000",
       "line-width": [
         "interpolate",
         [

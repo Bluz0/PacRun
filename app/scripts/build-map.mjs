@@ -234,29 +234,74 @@ async function downloadFont() {
   console.log('✅ PressStart2P.ttf téléchargée (licence SIL Open Font)');
 }
 
-// ---------- 5. Style de la carte ----------
+// ---------- 5. Style de la carte : thème "labyrinthe Pac-Man" ----------
+//
+// Protomaps dessine chaque route en deux couches : une "bordure" (casing) large en dessous,
+// et l'intérieur plus fin par-dessus. Avec une bordure bleu néon et un intérieur noir,
+// chaque rue devient un couloir du labyrinthe, comme les murs bleus du Pac-Man original.
+// On part du thème sombre de Protomaps et on remplace ses couleurs.
+
+const MAZE_BLUE = '#3333ff';   // le bleu des murs du jeu d'arcade
+const DIM_BLUE = '#0d0d6b';    // tunnels, voies ferrées, frontières : discrets
+const BLOCK_BLUE = '#0a0a33';  // bâtiments : blocs bleu nuit entre les couloirs
+const BLACK = '#000000';
+
+function pacmanFlavor() {
+  const flavor = { ...namedFlavor('dark') };
+  for (const key of Object.keys(flavor)) {
+    if (typeof flavor[key] !== 'string') continue;
+    if (key.endsWith('_casing') || key.includes('_casing_')) {
+      // Bordures des routes = murs du labyrinthe (tunnels plus discrets)
+      flavor[key] = key.startsWith('tunnel') ? DIM_BLUE : MAZE_BLUE;
+    }
+  }
+  return {
+    ...flavor,
+    // Fond et sols : noir
+    background: BLACK, earth: BLACK,
+    park_a: '#000a05', park_b: '#000a05', wood_a: '#000a05', wood_b: '#000a05',
+    scrub_a: BLACK, scrub_b: BLACK, glacier: BLACK, sand: '#0a0800', beach: '#0a0800',
+    hospital: '#020210', industrial: '#020210', school: '#020210', zoo: '#020210',
+    military: '#020210', aerodrome: '#020210', pedestrian: '#020210',
+    water: '#00081f', // lac : bleu très sombre
+    buildings: BLOCK_BLUE,
+    runway: '#05051a', pier: '#05051a',
+    // Intérieur des routes = couloirs noirs
+    minor_service: BLACK, minor_a: BLACK, minor_b: BLACK, link: BLACK, major: BLACK, highway: BLACK,
+    bridges_minor: BLACK, bridges_link: BLACK, bridges_major: BLACK, bridges_highway: BLACK,
+    tunnel_other: BLACK, tunnel_minor: BLACK, tunnel_link: BLACK, tunnel_major: BLACK, tunnel_highway: BLACK,
+    // Chemins piétons (pas de bordure chez Protomaps) : une simple ligne bleue
+    other: '#3a3ad6', bridges_other: '#3a3ad6',
+    railway: DIM_BLUE, boundaries: DIM_BLUE,
+  };
+}
 
 function writeLayers() {
-  // Thème sombre de Protomaps, sans les calques "symbol" (textes et icônes),
-  // qui demanderaient d'intégrer des polices et des images en plus.
-  const mapLayers = layers('protomaps', namedFlavor('dark'), { lang: 'fr' }).filter(
+  // Sans les calques "symbol" (textes et icônes), qui demanderaient
+  // d'intégrer des polices et des images en plus.
+  const flavor = pacmanFlavor();
+  const mapLayers = layers('protomaps', flavor, { lang: 'fr' }).filter(
     (layer) => layer.type !== 'symbol',
   );
   const content =
     '// src/game/mapLayers.ts\n' +
     '// ⚠️ Fichier GÉNÉRÉ par scripts/build-map.mjs (npm run map:build) : ne pas modifier à la main.\n' +
-    '// Calques du style de carte : thème sombre Protomaps, sans textes ni icônes.\n\n' +
-    `export const MAP_BACKGROUND = ${JSON.stringify(namedFlavor('dark').background)};\n\n` +
+    '// Calques du style de carte : thème "labyrinthe Pac-Man", sans textes ni icônes.\n' +
+    '// Pour changer les couleurs : pacmanFlavor() dans le script, puis npm run map:style\n\n' +
+    `export const MAP_BACKGROUND = ${JSON.stringify(flavor.background)};\n\n` +
     `export const MAP_LAYERS = ${JSON.stringify(mapLayers, null, 2)};\n`;
   fs.writeFileSync(LAYERS_FILE, content);
   console.log(`✅ src/game/mapLayers.ts : ${mapLayers.length} calques`);
 }
 
 // ---------- Lancement ----------
+// --style-only : régénère seulement le style (rapide, sans Internet)
 
 fs.mkdirSync(ASSETS_DIR, { recursive: true });
-copyLibraries();
 writeLayers();
-await downloadFont();
-await buildPmtiles();
-console.log('🗺️  Carte hors ligne prête. Recompile l\'app : npx react-native run-android');
+if (!process.argv.includes('--style-only')) {
+  copyLibraries();
+  await downloadFont();
+  await buildPmtiles();
+  console.log('🗺️  Carte hors ligne prête. Recompile l\'app : npx react-native run-android');
+}

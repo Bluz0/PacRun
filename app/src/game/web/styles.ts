@@ -9,11 +9,12 @@ export const gameStyles = /* css */ `
   .pixel { font-family: 'Press Start 2P', monospace; }
 
   /* ---------- Carte et effets d'ambiance (empilés grâce à z-index) ---------- */
-  /* Le thème de carte est très sombre : on l'éclaircit pour que les rues restent lisibles
-     sous la teinte et le brouillard */
+  /* Thème "labyrinthe" : couloirs noirs bordés de bleu néon (couleurs dans scripts/build-map.mjs).
+     On ravive les couleurs, assombries ensuite par la teinte et le brouillard.
+     (Pas de flou type drop-shadow : trop coûteux sur téléphone, recalculé à chaque image.) */
   #map {
     position: absolute; top: 0; bottom: 0; width: 100%;
-    filter: brightness(2.2) saturate(1.3) contrast(1.1);
+    filter: brightness(1.6) saturate(1.4);
   }
   #map-tint {
     position: absolute; inset: 0; z-index: 2; pointer-events: none;
