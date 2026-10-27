@@ -56,37 +56,47 @@ export const trackScript = /* js */ `
     return { t: t, dist: distanceMeters(lat, lng, projLat, projLng) };
   }
 
-  // Index du point du tracé le plus proche, cherché entre les index "from" et "to".
-  function closestPointIndex(lat, lng, from, to) {
-    let best = Infinity, bestIdx = from;
+  // Projette le joueur sur chaque segment entre "from" et "to".
+  // Renvoie pour chacun : distance au joueur et progression correspondante sur le tracé.
+  function projectOnSegments(lat, lng, from, to) {
+    const result = [];
     for (let i = from; i <= to; i++) {
-      const d = distanceMeters(lat, lng, routeCoords[i][1], routeCoords[i][0]);
-      if (d < best) { best = d; bestIdx = i; }
+      const r = projectOnSegment(lat, lng, i);
+      result.push({ seg: i, dist: r.dist, progress: cum[i] + r.t * (cum[i + 1] - cum[i]) });
     }
-    return { index: bestIdx, dist: best };
+    return result;
+  }
+
+  // Le candidat le plus proche du joueur (ou null si la liste est vide)
+  function closest(candidates) {
+    let best = null;
+    candidates.forEach(function (c) { if (!best || c.dist < best.dist) best = c; });
+    return best;
   }
 
   // Met à jour lastPlayerIdx et playerProgress à partir de la position GPS.
+  //
+  // Tous les segments de la zone sont testés (pas seulement ceux qui touchent le point le
+  // plus proche : au milieu d'un long segment, ce point peut appartenir à un autre segment).
+  //
+  // Quand le tracé repasse au même endroit (aller-retour, boucle qui se recroise), deux
+  // portions sont proches du joueur : on garde celle qui est PLAUSIBLE, c.-à-d. qu'un coureur
+  // peut atteindre depuis sa position précédente (au plus 80 m en avant, 40 m en arrière).
   function updatePlayerProgress(lat, lng) {
     if (routeCoords.length < 2) return;
+    const lastSeg = routeCoords.length - 2;
+    const nearby = projectOnSegments(lat, lng, Math.max(0, lastPlayerIdx - 20), Math.min(lastSeg, lastPlayerIdx + 150));
 
-    // 1. On cherche d'abord autour de la dernière position connue (plus rapide)
-    const from = Math.max(0, lastPlayerIdx - 20);
-    const to = Math.min(routeCoords.length - 1, lastPlayerIdx + 150);
-    let closest = closestPointIndex(lat, lng, from, to);
-    // Trop loin : on a probablement décroché, on cherche sur tout le tracé
-    if (closest.dist > 60) closest = closestPointIndex(lat, lng, 0, routeCoords.length - 1);
-    lastPlayerIdx = closest.index;
+    // 1. Parmi les positions plausibles
+    let best = closest(nearby.filter(function (c) {
+      return c.progress >= playerProgress - 40 && c.progress <= playerProgress + 80;
+    }));
+    // 2. Rien de plausible à moins de 30 m : raccourci, ou GPS revenu après une coupure
+    if (!best || best.dist > 30) best = closest(nearby);
+    // 3. Toujours trop loin : on a décroché, on cherche sur tout le tracé
+    if (best.dist > 60) best = closest(projectOnSegments(lat, lng, 0, lastSeg));
 
-    // 2. On affine en projetant sur les deux segments autour de ce point
-    let bestSeg = -1, bestDist = Infinity, bestT = 0;
-    [lastPlayerIdx - 1, lastPlayerIdx].forEach(function (i) {
-      if (i < 0 || i >= routeCoords.length - 1) return;
-      const r = projectOnSegment(lat, lng, i);
-      if (r.dist < bestDist) { bestDist = r.dist; bestSeg = i; bestT = r.t; }
-    });
-    if (bestSeg >= 0) {
-      playerProgress = cum[bestSeg] + bestT * (cum[bestSeg + 1] - cum[bestSeg]);
-    }
+    lastPlayerIdx = best.seg;
+    playerProgress = best.progress;
   }
 `;

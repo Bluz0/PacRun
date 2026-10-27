@@ -11,7 +11,7 @@
 //   React Native → page web : webViewRef.current.injectJavaScript("du code JS")
 //   page web → React Native : window.ReactNativeWebView.postMessage("texte"), reçu dans onMessage
 
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import { Course, COURSES } from '../data/courses';
@@ -32,6 +32,13 @@ export const GameScreen = ({ route }: any) => {
   // useRef garde une valeur entre deux affichages SANS provoquer de nouvel affichage.
   const webViewRef = useRef<WebView>(null);
   const mapReady = useRef(false); // true quand la page web a fini de charger la carte
+
+  // Simulation : null = pas démarrée (vrai GPS), sinon vitesse en m/s (0 = pause)
+  const [simSpeed, setSimSpeed] = useState<number | null>(null);
+  const changeSimSpeed = (mps: number) => {
+    setSimSpeed(mps);
+    webViewRef.current?.injectJavaScript(`window.setSimSpeed(${mps}); true;`);
+  };
 
   // À chaque nouvelle position GPS, on l'envoie à la page web.
   useEffect(() => {
@@ -97,29 +104,52 @@ export const GameScreen = ({ route }: any) => {
         onMessage={onMessage}
       />
 
-      {/* Bouton de test : fait avancer Pac-Man tout seul le long du tracé */}
-      <TouchableOpacity
-        style={styles.simButton}
-        onPress={() => webViewRef.current?.injectJavaScript('window.startDevSimulation(); true;')}
-      >
-        <Text style={styles.simButtonText}>🏃 SIMULER</Text>
-      </TouchableOpacity>
+      {/* Boutons de test : Pac-Man avance seul le long du tracé, à la vitesse choisie.
+          Le premier appui démarre la simulation (le vrai GPS est alors ignoré). */}
+      <View style={styles.simBar}>
+        {SIM_SPEEDS.map((s) => (
+          <TouchableOpacity
+            key={s.label}
+            style={[styles.simButton, simSpeed === s.mps && styles.simButtonActive]}
+            onPress={() => changeSimSpeed(s.mps)}
+          >
+            <Text style={styles.simButtonText}>{s.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
     </View>
   );
 };
+
+// Vitesses de simulation (m/s). Repères : marche ~1.5, footing ~3, course rapide ~5.
+const SIM_SPEEDS = [
+  { label: '⏸', mps: 0 },
+  { label: '🚶', mps: 1.5 },
+  { label: '🏃', mps: 3 },
+  { label: '💨', mps: 5 },
+];
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#000' },
   map: { flex: 1 },
   text: { color: '#FFF', fontSize: 16, textAlign: 'center', marginTop: 50 },
-  simButton: {
+  simBar: {
     position: 'absolute',
-    top: 50,
-    left: 20,
-    backgroundColor: 'red',
-    padding: 10,
-    borderRadius: 8,
+    top: 60,
+    left: 12,
+    gap: 6,
     zIndex: 100,
   },
-  simButtonText: { color: '#FFF', fontWeight: 'bold' },
+  simButton: {
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    borderColor: '#555',
+    borderWidth: 1,
+    borderRadius: 8,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  simButtonActive: { borderColor: '#FFD700', backgroundColor: 'rgba(255,215,0,0.25)' },
+  simButtonText: { fontSize: 18 },
 });

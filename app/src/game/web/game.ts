@@ -52,8 +52,8 @@ export const gameScript = /* js */ `
     lastGpsTs = now;
   }
 
-  // ---------- Appelée par React Native à chaque nouvelle position GPS ----------
-  window.updatePlayerLocation = function (lat, lng) {
+  // ---------- Nouvelle position du joueur (vrai GPS ou simulation) ----------
+  function movePlayerTo(lat, lng) {
     if (!pacmanMarker || isGameOver()) return;
 
     updatePlayerSpeed(lat, lng, Date.now());
@@ -76,6 +76,13 @@ export const gameScript = /* js */ `
     if (distanceMeters(lat, lng, END_LAT, END_LNG) < WIN_RADIUS_M) triggerWin();
     updateHUD();
     updateNavIndicator(lat, lng);
+  }
+
+  // Appelée par React Native à chaque position du vrai GPS.
+  // Ignorée pendant la simulation, sinon Pac-Man sauterait entre les deux positions.
+  window.updatePlayerLocation = function (lat, lng) {
+    if (simStarted) return;
+    movePlayerTo(lat, lng);
   };
 
   // ---------- Boucle des fantômes (5 fois par seconde) ----------
@@ -102,19 +109,38 @@ export const gameScript = /* js */ `
     updateHUD();
   }, 1000);
 
-  // ---------- Mode test : Pac-Man avance seul, un point du tracé par seconde ----------
-  window.startDevSimulation = function () {
-    if (!routeCoords.length) return;
-    showToast('🛠️ Mode simulation activé');
-    let simIndex = 0;
-    const simInterval = setInterval(function () {
-      if (isGameOver() || simIndex >= routeCoords.length) {
-        clearInterval(simInterval);
-        return;
-      }
-      const pt = routeCoords[simIndex]; // [longitude, latitude]
-      window.updatePlayerLocation(pt[1], pt[0]);
-      simIndex += 1; // augmenter pour aller plus vite
-    }, 1000);
+  // ---------- Mode test : Pac-Man avance seul le long du tracé ----------
+  // Il glisse à vitesse constante (et non plus de point en point : les points du tracé
+  // sont espacés de 30 m en moyenne, ce qui faisait ~100 km/h).
+  // Une position par seconde, comme un vrai GPS : la vitesse calculée est donc réaliste
+  // et les fantômes réagissent comme en vraie course.
+  let simStarted = false;
+  let simSpeed = 0;     // m/s ; 0 = pause
+  let simProgress = 0;  // distance parcourue sur le tracé (m)
+  let simLastStep = 0;  // heure de la dernière étape (ms)
+
+  // Appelée par React Native (boutons de GameScreen). mps = vitesse en m/s, 0 = pause.
+  window.setSimSpeed = function (mps) {
+    if (!routeCoords.length || isGameOver()) return;
+    if (!simStarted) {
+      simStarted = true;
+      simProgress = playerProgress; // on part de là où est le joueur sur le tracé
+      simLastStep = Date.now();
+      setInterval(simulationStep, 1000);
+      showToast('🛠️ Simulation activée');
+    }
+    simSpeed = mps;
   };
+
+  function simulationStep() {
+    // On avance selon le temps RÉELLEMENT écoulé (comme les fantômes) : si le téléphone
+    // prend du retard, la simulation ne se fait pas rattraper injustement.
+    const now = Date.now();
+    const dt = (now - simLastStep) / 1000;
+    simLastStep = now;
+    if (isGameOver() || simSpeed === 0) return; // en pause : plus de position, comme un joueur arrêté
+    simProgress = Math.min(simProgress + simSpeed * dt, routeLength);
+    const pt = pointAtProgress(simProgress); // [longitude, latitude]
+    movePlayerTo(pt[1], pt[0]);
+  }
 `;

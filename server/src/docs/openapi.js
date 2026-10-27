@@ -249,6 +249,18 @@ export const openapi = {
       },
     },
 
+    '/courses/{id}/gpx': {
+      get: {
+        tags: ['Parcours'],
+        summary: 'Tracé du parcours en fichier GPX (pour un faux GPS comme Lockito)',
+        parameters: [idParam('id', 'ponton-t', 'Identifiant du parcours')],
+        responses: {
+          200: { description: 'Fichier GPX', content: { 'application/gpx+xml': { schema: { type: 'string' } } } },
+          404: errorResponse('Parcours introuvable'),
+        },
+      },
+    },
+
     '/directions': {
       get: {
         tags: ['Itinéraires'],
