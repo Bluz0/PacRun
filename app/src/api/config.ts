@@ -13,7 +13,7 @@ const PROD_URL = 'https://pacrun.onrender.com';
 // Pour utiliser l'API Render même en développement, remplace par PROD_URL.
 const DEV_URL = 'http://localhost:3001';
 
-export const API_URL = __DEV__ ? DEV_URL : PROD_URL;
+export const API_URL = PROD_URL;
 
 // Au-delà de ce délai, on considère que le serveur est injoignable.
 // Render (offre gratuite) met le serveur en veille après ~15 min sans visite :
