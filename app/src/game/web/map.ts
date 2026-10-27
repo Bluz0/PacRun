@@ -3,31 +3,70 @@
 // Pac-Man, la zone d'arrivée et le tracé.
 //
 // Vocabulaire MapLibre :
-//   - une "source" contient des données géographiques (GeoJSON)
+//   - une "source" contient des données géographiques (GeoJSON, tuiles...)
 //   - un "layer" (calque) dit comment dessiner une source (cercles, lignes...)
 //   - un "Marker" est un élément HTML posé à une coordonnée (Pac-Man, fantômes)
+//
+// Carte HORS LIGNE : le fond de carte vient du fichier chambery.pmtiles intégré à l'app
+// (généré par scripts/build-map.mjs), pas d'Internet. Il est dessiné avec les calques
+// MAP_LAYERS (thème sombre). Hors de la zone couverte, on ne voit que la couleur de fond.
 
 export const mapScript = /* js */ `
-  const map = new maplibregl.Map({
-    container: 'map',
-    style: {
-      version: 8,
-      sources: {
-        'osm-tiles': {
-          type: 'raster',
-          tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-          tileSize: 256,
-          attribution: '© OpenStreetMap'
-        }
+  let map = null; // créée par createMap(), une fois le fichier de carte chargé
+
+  // Lit le fichier chambery.pmtiles (stocké dans l'app) et le rend utilisable par MapLibre
+  // via des adresses "pmtiles://chambery". Renvoie true si tout s'est bien passé.
+  function loadOfflineTiles() {
+    return new Promise(function (resolve) {
+      // XMLHttpRequest (et non fetch) : c'est la seule façon de lire un fichier local "file://"
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', 'chambery.pmtiles');
+      xhr.responseType = 'arraybuffer';
+      xhr.onload = function () {
+        const buffer = xhr.response;
+        if (!buffer || !buffer.byteLength) return resolve(false);
+        // Le fichier est gardé en mémoire : le lecteur PMTiles y lit les tuiles à la demande
+        const archive = new pmtiles.PMTiles({
+          getKey: function () { return 'chambery'; },
+          getBytes: function (offset, length) {
+            return Promise.resolve({ data: buffer.slice(offset, offset + length) });
+          }
+        });
+        const protocol = new pmtiles.Protocol();
+        protocol.add(archive);
+        maplibregl.addProtocol('pmtiles', protocol.tile);
+        resolve(true);
+      };
+      xhr.onerror = function () { resolve(false); };
+      xhr.send();
+    });
+  }
+
+  function createMap(hasTiles) {
+    // Sans fichier de carte (ne devrait pas arriver) : juste la couleur de fond, le jeu marche quand même
+    const layers = hasTiles ? MAP_LAYERS : MAP_LAYERS.filter(function (l) { return l.type === 'background'; });
+    map = new maplibregl.Map({
+      container: 'map',
+      style: {
+        version: 8,
+        sources: {
+          protomaps: {
+            type: 'vector',
+            url: 'pmtiles://chambery',
+            attribution: '© OpenStreetMap'
+          }
+        },
+        layers: layers
       },
-      layers: [{ id: 'osm-layer', type: 'raster', source: 'osm-tiles' }]
-    },
-    center: [START_LNG, START_LAT],
-    zoom: 18,
-    pitch: 65,   // inclinaison de la caméra (vue 3D)
-    bearing: 0,
-    antialias: true
-  });
+      center: [START_LNG, START_LAT],
+      zoom: 18,
+      pitch: 65,   // inclinaison de la caméra (vue 3D)
+      bearing: 0,
+      maxBounds: MAP_BOUNDS, // la caméra ne sort pas de la zone couverte par la carte
+      attributionControl: { compact: true },
+      antialias: true
+    });
+  }
 
   // La caméra suit le joueur : on désactive tous les gestes de l'utilisateur.
   function disableMapInteractions() {

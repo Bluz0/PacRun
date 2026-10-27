@@ -18,6 +18,7 @@ import { Course, COURSES } from '../data/courses';
 import { usePlayerLocation } from '../hooks/usePlayerLocation';
 import { useGameRoute } from '../hooks/useGameRoute';
 import { buildGameHtml } from '../game/buildGameHtml';
+import { GAME_ASSETS_URL } from '../game/config';
 import { RunResult, submitRun } from '../services/runService';
 
 export const GameScreen = ({ route }: any) => {
@@ -84,7 +85,17 @@ export const GameScreen = ({ route }: any) => {
 
   return (
     <View style={styles.container}>
-      <WebView ref={webViewRef} source={{ html }} style={styles.map} onMessage={onMessage} />
+      {/* baseUrl : la page lit ses fichiers (carte, librairies, police) dans l'app.
+          allowFileAccess... : autorise cette lecture de fichiers locaux. */}
+      <WebView
+        ref={webViewRef}
+        source={{ html, baseUrl: GAME_ASSETS_URL }}
+        originWhitelist={['*']}
+        allowFileAccess
+        allowFileAccessFromFileURLs
+        style={styles.map}
+        onMessage={onMessage}
+      />
 
       {/* Bouton de test : fait avancer Pac-Man tout seul le long du tracé */}
       <TouchableOpacity

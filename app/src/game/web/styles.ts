@@ -2,13 +2,18 @@
 // CSS de la page web du jeu : carte, effets visuels, Pac-Man, fantômes, HUD, écrans de fin.
 
 export const gameStyles = /* css */ `
+  /* Police pixel, intégrée à l'app (fichier PressStart2P.ttf dans assets/web) */
+  @font-face { font-family: 'Press Start 2P'; src: url('PressStart2P.ttf'); }
+
   html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
   .pixel { font-family: 'Press Start 2P', monospace; }
 
   /* ---------- Carte et effets d'ambiance (empilés grâce à z-index) ---------- */
+  /* Le thème de carte est très sombre : on l'éclaircit pour que les rues restent lisibles
+     sous la teinte et le brouillard */
   #map {
     position: absolute; top: 0; bottom: 0; width: 100%;
-    filter: saturate(1.3) brightness(0.72) contrast(1.15);
+    filter: brightness(2.2) saturate(1.3) contrast(1.1);
   }
   #map-tint {
     position: absolute; inset: 0; z-index: 2; pointer-events: none;

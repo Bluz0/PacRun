@@ -6,6 +6,18 @@
 // Position utilisée si le GPS est refusé ou ne répond pas.
 export const FALLBACK_LOCATION = { latitude: 45.6482, longitude: 5.8596 };
 
+// ---------- Carte hors ligne ----------
+// Dossier des fichiers de la page du jeu intégrés à l'app (carte, librairies, police),
+// générés par "npm run map:build" dans android/app/src/main/assets/web/.
+export const GAME_ASSETS_URL = 'file:///android_asset/web/';
+
+// Limites de la caméra : [[ouest, sud], [est, nord]].
+// Zone de la carte (BBOX dans scripts/build-map.mjs) + une petite marge.
+export const MAP_BOUNDS: [[number, number], [number, number]] = [
+  [5.72, 45.47],
+  [6.08, 45.83],
+];
+
 export const GAME_CONFIG = {
   // --- Pastilles ---
   EAT_RADIUS_M: 12,               // distance à laquelle on mange une pastille

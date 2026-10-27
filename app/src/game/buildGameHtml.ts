@@ -22,7 +22,8 @@
 import type { Course } from '../data/courses';
 import type { PlayerLocation } from '../hooks/usePlayerLocation';
 import type { GameRoute } from './route';
-import { GAME_CONFIG } from './config';
+import { GAME_CONFIG, MAP_BOUNDS } from './config';
+import { MAP_LAYERS } from './mapLayers';
 import { gameStyles } from './web/styles';
 import { gameMarkup } from './web/markup';
 import { stateScript } from './web/state';
@@ -55,6 +56,8 @@ export function buildGameHtml(course: Course, start: PlayerLocation, route: Game
     GHOST_CFG: course.ghostConfig,
     ROUTE_COORDS: route.coordinates,
     ROUTE_STEPS: route.steps,
+    MAP_LAYERS,
+    MAP_BOUNDS,
   });
 
   // L'ordre compte : les constantes et l'état doivent être déclarés avant le reste.
@@ -71,14 +74,16 @@ export function buildGameHtml(course: Course, start: PlayerLocation, route: Game
     initScript,
   ].join('\n');
 
+  // Les fichiers maplibre-gl.js, pmtiles.js, etc. sont lus dans l'app (android/app/src/main/assets/web/),
+  // grâce à l'adresse de base GAME_ASSETS_URL donnée à la WebView : aucun accès Internet.
   return `<!DOCTYPE html>
 <html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
-    <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
+    <link href="maplibre-gl.css" rel="stylesheet" />
+    <script src="maplibre-gl.js"></script>
+    <script src="pmtiles.js"></script>
     <style>${gameStyles}</style>
   </head>
   <body>
