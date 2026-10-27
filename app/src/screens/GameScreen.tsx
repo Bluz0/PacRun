@@ -18,6 +18,7 @@ import { Course, COURSES } from '../data/courses';
 import { usePlayerLocation } from '../hooks/usePlayerLocation';
 import { useGameRoute } from '../hooks/useGameRoute';
 import { buildGameHtml } from '../game/buildGameHtml';
+import { RunResult, submitRun } from '../services/runService';
 
 export const GameScreen = ({ route }: any) => {
 
@@ -46,14 +47,23 @@ export const GameScreen = ({ route }: any) => {
     [course, initialLocation, gameRoute],
   );
 
-  // Messages envoyés par la page web (voir notifyApp() dans game/web/game.ts)
+  // Messages envoyés par la page web (voir notifyApp() dans game/web/game.ts).
+  // Ce sont des objets JSON : { type: 'ghost-hit' }, { type: 'game-over', won: true, score: 420, ... }
   const onMessage = (event: WebViewMessageEvent) => {
-    switch (event.nativeEvent.data) {
+    let message;
+    try {
+      message = JSON.parse(event.nativeEvent.data);
+    } catch {
+      return; // message inattendu : on l'ignore
+    }
+    switch (message.type) {
       case 'map-ready':
         mapReady.current = true;
         break;
-      case 'game-won':    // ex : aller vers un écran de résultats
-      case 'game-lost':   // ex : proposer de relancer le parcours
+      case 'game-over':
+        // Enregistre la partie sur le serveur (ou en attente si hors ligne)
+        submitRun(course.id, message as RunResult);
+        break;
       case 'ghost-spawn': // ex : Vibration.vibrate(80)
       case 'ghost-hit':   // ex : Vibration.vibrate(300)
       case 'ghost-eaten': // ex : son de récompense

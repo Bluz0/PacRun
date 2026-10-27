@@ -71,6 +71,7 @@ export const pelletsScript = /* js */ `
     for (const p of pellets) {
       if (p.eaten || distanceMeters(lat, lng, p.lat, p.lng) >= EAT_RADIUS_M) continue;
       p.eaten = true;
+      runStats.pelletsEaten++;
       changed = true;
       if (p.power) {
         score += POWER_PELLET_SCORE;

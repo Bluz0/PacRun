@@ -24,6 +24,7 @@ export const initScript = /* js */ `
 
     // 3. C'est prêt : React Native peut commencer à envoyer les positions GPS
     updateHUD();
+    startedAt = Date.now(); // le chrono de la partie démarre maintenant
     notifyApp('map-ready');
   });
 `;

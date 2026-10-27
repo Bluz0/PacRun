@@ -3,16 +3,32 @@
 
 export const gameScript = /* js */ `
   // Envoie un message à React Native (reçu par onMessage dans GameScreen.tsx).
-  function notifyApp(message) {
-    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(message);
+  // Le message est un objet JSON : { type: 'ghost-hit' } ou { type: 'game-over', won: true, ... }
+  function notifyApp(type, data) {
+    if (!window.ReactNativeWebView) return;
+    window.ReactNativeWebView.postMessage(JSON.stringify(Object.assign({ type: type }, data)));
   }
 
   // ---------- Fin de partie ----------
+  // Envoie le résultat à React Native, qui l'enregistre sur le serveur (POST /runs).
+  function sendGameOver(won) {
+    notifyApp('game-over', {
+      won: won,
+      score: score,
+      durationS: Math.round((Date.now() - startedAt) / 1000),
+      distanceM: Math.round(runStats.distanceM),
+      pelletsEaten: runStats.pelletsEaten,
+      ghostsSpawned: runStats.ghostsSpawned,
+      ghostHits: runStats.ghostHits,
+      ghostsEaten: runStats.ghostsEaten
+    });
+  }
+
   function triggerWin() {
     hasWon = true;
     document.getElementById('finalScoreWin').textContent = 'Score final : ' + score;
     document.getElementById('victory').classList.add('show');
-    notifyApp('game-won');
+    sendGameOver(true);
   }
 
   function triggerLose() {
@@ -20,7 +36,7 @@ export const gameScript = /* js */ `
     hasLost = true;
     document.getElementById('finalScoreLose').textContent = 'Score final : ' + score;
     document.getElementById('defeat').classList.add('show');
-    notifyApp('game-lost');
+    sendGameOver(false);
   }
 
   // Estime la vitesse du joueur (m/s) à partir de deux positions GPS successives.
@@ -41,6 +57,7 @@ export const gameScript = /* js */ `
     if (!pacmanMarker || isGameOver()) return;
 
     updatePlayerSpeed(lat, lng, Date.now());
+    runStats.distanceM += distanceMeters(lastLat, lastLng, lat, lng);
 
     // On ne change de direction que si le joueur a vraiment bougé
     if (lat !== lastLat || lng !== lastLng) {

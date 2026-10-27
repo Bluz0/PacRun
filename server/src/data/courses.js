@@ -59,3 +59,10 @@ export const COURSES = [
     description: "Long parcours le long du lac. Jusqu'à trois fantômes aux trousses : garde le rythme !",
   },
 ];
+
+// Réglages des fantômes utilisés quand un parcours est créé sans ghostConfig (POST /courses)
+export const DEFAULT_GHOST_CONFIG = {
+  Facile: COURSES[0].ghostConfig,
+  Moyen: COURSES[1].ghostConfig,
+  Difficile: COURSES[2].ghostConfig,
+};

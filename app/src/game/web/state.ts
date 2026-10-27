@@ -18,6 +18,16 @@ export const stateScript = /* js */ `
   let hasLost = false;
   let powerMode = false;        // true = on peut manger les fantômes
   let powerTimeout = null;
+  let startedAt = Date.now();   // début de la partie (remis à jour quand la carte est prête)
+
+  // --- Statistiques de la partie, envoyées au serveur à la fin (voir sendGameOver) ---
+  const runStats = {
+    distanceM: 0,      // distance parcourue (somme des déplacements GPS)
+    pelletsEaten: 0,
+    ghostsSpawned: 0,
+    ghostHits: 0,      // fois où un fantôme t'a attrapé
+    ghostsEaten: 0
+  };
 
   // --- Pastilles : { id, lat, lng, eaten, power } ---
   let pellets = [];

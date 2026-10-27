@@ -27,6 +27,7 @@ export const ghostsScript = /* js */ `
       el: outer
     });
     showToast('👻 Un fantôme approche...');
+    runStats.ghostsSpawned++;
     notifyApp('ghost-spawn');
   }
 
@@ -55,6 +56,7 @@ export const ghostsScript = /* js */ `
       score += GHOST_EAT_SCORE;
       showToast('👻 Fantôme mangé ! +' + GHOST_EAT_SCORE);
       removeGhost(index);
+      runStats.ghostsEaten++;
       notifyApp('ghost-eaten');
       return;
     }
@@ -68,6 +70,7 @@ export const ghostsScript = /* js */ `
     graceUntil = now + GHOST_GRACE_MS;
     showToast('👻 Attrapé ! -' + lost + ' 🟡  -' + GHOST_TIME_PENALTY_S + 's');
     removeGhost(index);
+    runStats.ghostHits++;
     notifyApp('ghost-hit');
     if (timeLeft <= 0) triggerLose();
   }

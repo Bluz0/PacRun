@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
@@ -8,22 +8,36 @@ import { ProfilScreen } from './src/screens/ProfilScreen';
 import { ParametresScreen } from './src/screens/SettingScreen';
 import { GameScreen } from './src/screens/GameScreen';
 import { CourseSelectScreen } from './src/screens/CourseSelectScreen';
+import { UsernameScreen } from './src/screens/UsernameScreen';
+import { getUsername } from './src/services/player';
 
 // Initialisation du Stack Navigator
 const Stack = createNativeStackNavigator();
 
 // Composant App principal
 const App = () => {
+  // Premier écran : choix du pseudo si le joueur n'en a pas encore, sinon l'accueil.
+  // null = on est en train de lire le stockage du téléphone.
+  const [initialRoute, setInitialRoute] = useState<'Username' | 'Accueil' | null>(null);
+
+  useEffect(() => {
+    getUsername().then((name) => setInitialRoute(name ? 'Accueil' : 'Username'));
+  }, []);
+
+  // Pendant la lecture (quelques millisecondes), écran vide aux couleurs de l'app
+  if (!initialRoute) return <View style={styles.loading} />;
+
   return (
     <NavigationContainer>
-      <Stack.Navigator 
-        initialRouteName="Accueil"
+      <Stack.Navigator
+        initialRouteName={initialRoute}
         screenOptions={{
           headerStyle: { backgroundColor: '#1E1E24' },
           headerTintColor: '#FFF',
           headerTitleStyle: { fontWeight: 'bold' },
         }}
       >
+        <Stack.Screen name="Username" component={UsernameScreen} options={{ headerShown: false }} />
         <Stack.Screen name="Accueil" component={HomeScreen} options={{ headerShown: false }} />
         <Stack.Screen name="Game" component={GameScreen} options={{ title: 'Course en cours' }} />
         <Stack.Screen name="CourseSelect" component={CourseSelectScreen} options={{ title: 'Sélection du parcours' }} />
@@ -33,5 +47,9 @@ const App = () => {
     </NavigationContainer>
   );
 };
+
+const styles = StyleSheet.create({
+  loading: { flex: 1, backgroundColor: '#1E1E24' },
+});
 
 export default App;

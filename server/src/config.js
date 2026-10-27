@@ -12,6 +12,8 @@ dotenv.config({ path: path.resolve(__dirname, '../.env'), quiet: true });
 export const MONGO_URI = process.env.MONGO_URI;
 export const PORT = process.env.PORT || 3001;
 export const ORS_API_KEY = process.env.ORS_API_KEY;
+// Clé à envoyer (en-tête "x-admin-key") pour créer ou modifier un parcours
+export const ADMIN_KEY = process.env.ADMIN_KEY;
 
 if (!MONGO_URI) {
   console.error('❌ MONGO_URI manquant : copie server/.env.example en server/.env et remplis-le.');
