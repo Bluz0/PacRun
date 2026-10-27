@@ -7,6 +7,7 @@
 //   /directions  → itinéraire entre deux points                       (routes/directions.js)
 //   /runs        → parties jouées et statistiques du joueur            (routes/runs.js)
 //   /players     → joueurs et pseudos                                  (routes/players.js)
+//   /docs        → page de test interactive Swagger                    (docs/openapi.js)
 
 import express from 'express';
 import cors from 'cors';
@@ -16,6 +17,8 @@ import { coursesRouter } from './routes/courses.js';
 import { directionsRouter } from './routes/directions.js';
 import { runsRouter } from './routes/runs.js';
 import { playersRouter } from './routes/players.js';
+import swaggerUi from 'swagger-ui-express';
+import { openapi } from './docs/openapi.js';
 
 const app = express();
 app.use(cors());          // autorise les appels venant d'autres origines
@@ -28,6 +31,14 @@ app.use('/courses', coursesRouter);
 app.use('/directions', directionsRouter);
 app.use('/runs', runsRouter);
 app.use('/players', playersRouter);
+
+// Page de test interactive (Swagger UI) : http://localhost:3001/docs
+// + la description brute, utilisable par d'autres outils (Postman, Insomnia...) : /docs/openapi.json
+app.get('/docs/openapi.json', (req, res) => res.json(openapi));
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi, {
+  customSiteTitle: 'API PacRun',
+  swaggerOptions: { persistAuthorization: true }, // garde la clé admin après un rechargement
+}));
 
 // Gestion des erreurs : Express 5 transmet ici les erreurs des routes async
 app.use((err, req, res, next) => {
