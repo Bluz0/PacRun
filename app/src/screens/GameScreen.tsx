@@ -17,25 +17,17 @@ import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import { Course, COURSES } from '../data/courses';
 import { usePlayerLocation } from '../hooks/usePlayerLocation';
 import { useGameRoute } from '../hooks/useGameRoute';
-import { buildGameHtml, GameMode } from '../game/buildGameHtml';
-import type { GameRoute } from '../game/route';
-
-// Mode quartier : pas de tracé
-const NO_ROUTE: GameRoute = { coordinates: [], steps: [] };
+import { buildGameHtml } from '../game/buildGameHtml';
 import { GAME_ASSETS_URL } from '../game/config';
 import { RunResult, submitRun } from '../services/runService';
 
 export const GameScreen = ({ route }: any) => {
 
   const course: Course = route?.params?.course ?? COURSES[0]; // recup parcours choisi dans CourseSelect, sinon parcours par défaut
-  // 'course' : parcours avec arrivée ; 'quartier' : pastilles dans toutes les rues autour de toi
-  const mode: GameMode = route?.params?.mode ?? 'course';
-  const isQuarter = mode === 'quartier';
 
   const { location, initialLocation } = usePlayerLocation();
   // Tracé de la partie : parcours enregistré + approche depuis la position de départ
-  // (pas de tracé en mode quartier)
-  const gameRoute = useGameRoute(course, initialLocation, !isQuarter);
+  const gameRoute = useGameRoute(course, initialLocation);
 
   // useRef garde une valeur entre deux affichages SANS provoquer de nouvel affichage.
   const webViewRef = useRef<WebView>(null);
@@ -59,12 +51,8 @@ export const GameScreen = ({ route }: any) => {
   // La page HTML est construite une seule fois, dès qu'on a la position de départ et le tracé.
   // useMemo évite de la reconstruire (et donc de recharger la carte) à chaque mouvement.
   const html = useMemo(
-    () => {
-      if (!initialLocation) return null;
-      if (isQuarter) return buildGameHtml(course, initialLocation, NO_ROUTE, mode);
-      return gameRoute ? buildGameHtml(course, initialLocation, gameRoute, mode) : null;
-    },
-    [course, initialLocation, gameRoute, isQuarter, mode],
+    () => (initialLocation && gameRoute ? buildGameHtml(course, initialLocation, gameRoute) : null),
+    [course, initialLocation, gameRoute],
   );
 
   // Messages envoyés par la page web (voir notifyApp() dans game/web/game.ts).

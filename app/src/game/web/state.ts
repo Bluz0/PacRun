@@ -42,14 +42,11 @@ export const stateScript = /* js */ `
 
   // --- Fantômes : { p (personnalité), from, to, s, len (position dans le graphe des rues), factor, marker, el } ---
   let ghosts = [];
-  let nextSpawnAt = Date.now() + GHOST_CFG.firstSpawnDelaySec * 1000;
+  let nextSpawnAt = Date.now() + GHOST_CFG.firstSpawnDelaySec * GHOST_SPAWN_INTERVAL_FACTOR * 1000;
   let graceUntil = 0;           // immunité jusqu'à cette heure (ms)
 
   // --- Carte ---
   let pacmanMarker = null;
 
   function isGameOver() { return hasWon || hasLost; }
-
-  // Mode de jeu : 'course' (parcours avec arrivée) ou 'quartier' (pastilles dans toutes les rues)
-  const IS_QUARTER = GAME_MODE === 'quartier';
 `;

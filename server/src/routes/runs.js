@@ -10,9 +10,6 @@ import { Course } from '../models/Course.js';
 
 export const runsRouter = Router();
 
-// Identifiant des parties jouées en mode "Quartier libre" (voir app/src/data/courses.ts)
-const QUARTER_MODE_ID = 'quartier';
-
 // Champs envoyés par l'app (voir app/src/services/runService.ts)
 const RUN_FIELDS = [
   'playerId', 'courseId', 'won', 'score', 'durationS', 'distanceM',
@@ -35,8 +32,7 @@ runsRouter.post('/', async (req, res) => {
   const existing = await Run.findById(body.id);
   if (existing) return res.json(existing);
 
-  // "quartier" = mode Quartier libre de l'app : pas un parcours de la base, mais accepté
-  if (body.courseId !== QUARTER_MODE_ID && !(await Course.exists({ _id: body.courseId }))) {
+  if (!(await Course.exists({ _id: body.courseId }))) {
     return res.status(404).json({ error: 'Parcours introuvable' });
   }
 

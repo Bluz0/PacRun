@@ -3,7 +3,9 @@
 // labyrinthe du Pac-Man original, et peuvent donc arriver par une rue transversale.
 //
 // Règle de déplacement : à chaque intersection, le fantôme prend la rue qui le rapproche le
-// plus de sa CIBLE, sans jamais faire demi-tour (sauf dans une impasse).
+// plus de sa CIBLE. Contrairement à l'original, il peut faire demi-tour (même au milieu d'une
+// rue) : en ville, les rues sont bien plus longues que les couloirs du labyrinthe d'arcade.
+// Seuls les fantômes apeurés gardent la règle "jamais de demi-tour".
 // Le Pac-Man de 1980 mesurait "se rapprocher" à vol d'oiseau, ce qui suffit dans un labyrinthe
 // en grille ; en ville (rues courbes, rivières, ronds-points), les fantômes s'y perdent. On
 // mesure donc la distance réelle par les rues (algorithme de Dijkstra, voir targetField).
@@ -13,17 +15,20 @@
 //   Pinky  (rose)  : 60 m devant toi          → il t'attend au prochain carrefour
 //   Inky   (cyan)  : symétrique de Blinky par rapport au point 30 m devant toi
 //                                             → il t'encercle avec Blinky
-//   Clyde  (orange): toi s'il est à plus de 80 m, sinon son coin
-//                                             → imprévisible
+//   Clyde  (orange): toi, sauf s'il est très près (son coin) → imprévisible
+//
+// Pinky et Inky foncent droit sur toi quand ils sont proches (GHOST_AMBUSH_CLOSE_M) :
+// sinon, en visant un point DEVANT toi, ils courraient dans le même sens que toi sans
+// jamais t'atteindre (dans le labyrinthe d'arcade, Pac-Man finissait par leur rentrer dedans).
 //
 // Modes (comme l'original) :
 //   chasse     : chacun vise sa cible ci-dessus
-//   dispersion : chacun repart vers "son coin" (150 m autour de toi), ce qui te laisse souffler
+//   dispersion : courts répits où chacun repart vers "son coin" (GHOST_SCATTER_OFFSET_M de toi)
 //   apeuré     : pendant le mode pouvoir, ils fuient au hasard, plus lentement
-// À chaque changement chasse ↔ dispersion, et quand ils deviennent apeurés, ils font demi-tour.
+// Ils font demi-tour quand ils deviennent apeurés, et à chaque changement chasse ↔ dispersion.
 //
 // Vitesse = (vitesse plancher + une part de TA vitesse) × tempérament (réglages GHOST_CFG,
-// dans src/data/courses.ts) × GHOST_SPEED_FACTOR, jamais moins de GHOST_MIN_SPEED_MPS
+// dans src/data/courses.ts) × GHOST_SPEED_FACTOR, entre GHOST_MIN_SPEED_MPS et GHOST_MAX_SPEED_MPS
 // (réglages de src/game/config.ts) : si tu ralentis, ils te rattrapent.
 
 export const ghostsScript = /* js */ `
@@ -69,16 +74,15 @@ export const ghostsScript = /* js */ `
     const p = playerLocal();
     const corner = [p[0] + g.p.corner[0] * GHOST_SCATTER_OFFSET_M, p[1] + g.p.corner[1] * GHOST_SCATTER_OFFSET_M];
     if (ghostMode === 'scatter') return corner;
-    if (g.p.name === 'Pinky') return aheadOfPlayer(60);
+    const distance = ghostDistance(g);
+    if (g.p.name === 'Pinky') return distance < GHOST_AMBUSH_CLOSE_M ? p : aheadOfPlayer(60);
     if (g.p.name === 'Inky') {
+      if (distance < GHOST_AMBUSH_CLOSE_M) return p;
       const blinky = ghosts.find(function (o) { return o.p.name === 'Blinky'; });
       const b = blinky ? ghostPosition(blinky) : p, a = aheadOfPlayer(30);
       return [b[0] + 2 * (a[0] - b[0]), b[1] + 2 * (a[1] - b[1])];
     }
-    if (g.p.name === 'Clyde') {
-      const pos = ghostPosition(g);
-      return Math.hypot(pos[0] - p[0], pos[1] - p[1]) > 80 ? p : corner;
-    }
+    if (g.p.name === 'Clyde') return distance > GHOST_CLYDE_SHY_M ? p : corner;
     return p; // Blinky
   }
 
@@ -124,15 +128,12 @@ export const ghostsScript = /* js */ `
     return top;
   };
 
-  // Distances depuis "source" (un nœud, ou une liste de nœuds : on prend alors le plus
-  // proche d'entre eux), limitées à maxDist mètres (au-delà : Infinity)
+  // Distances depuis "source", limitées à maxDist mètres (au-delà : Infinity)
   function dijkstra(source, maxDist) {
     const dist = new Float64Array(graph.x.length).fill(Infinity);
     const heap = new MinHeap();
-    (Array.isArray(source) ? source : [source]).forEach(function (s) {
-      dist[s] = 0;
-      heap.push(0, s);
-    });
+    dist[source] = 0;
+    heap.push(0, source);
     while (heap.items.length) {
       const top = heap.pop(), d = top[0], u = top[1];
       if (d > dist[u]) continue; // déjà traité avec une distance plus courte
@@ -145,42 +146,51 @@ export const ghostsScript = /* js */ `
     return dist;
   }
 
-  // Nœud le plus proche d'un point : d'abord dans les environs (rapide), sinon partout
-  function nearestNodeFast(x, y) {
-    const near = nodesNear(x, y, 25);
-    if (!near.length) return nearestNode(x, y);
-    return near.reduce(function (a, b) {
-      return Math.hypot(graph.x[a] - x, graph.y[a] - y) < Math.hypot(graph.x[b] - x, graph.y[b] - y) ? a : b;
-    });
-  }
-
   // Champ de distances vers la cible de chaque fantôme, recalculé au plus une fois par seconde
   const fieldCache = {};
   function targetField(key, target) {
     const now = Date.now();
     const cached = fieldCache[key];
     if (cached && now - cached.at < 1000) return cached.dist;
-    const node = nearestNodeFast(target[0], target[1]);
+    const node = nearestMainNode(target[0], target[1]);
     if (cached && cached.node === node) { cached.at = now; return cached.dist; }
     fieldCache[key] = { node: node, at: now, dist: dijkstra(node, 3000) };
     return fieldCache[key].dist;
   }
 
-  // Arrivé sur un nœud : choisit le suivant
+  // Arrivé sur un nœud : choisit le suivant.
+  //   Apeuré : au hasard, sans demi-tour (sauf impasse), comme dans l'original.
+  //   Chasse / dispersion : le voisin le plus proche de la cible PAR LES RUES, demi-tour compris.
+  //   (Sans demi-tour, un fantôme qui t'a dépassé devait aller au bout de la rue avant de
+  //   revenir : en ville, une rue peut faire 200 m, il te perdait.)
   function chooseNextNode(g) {
-    const options = graph.adj[g.to].filter(function (n) { return n !== g.from; });
-    if (!options.length) return g.from; // impasse : seul cas de demi-tour
-    if (options.length === 1) return options[0]; // simple point de la rue : on continue
-    if (powerMode) return options[Math.floor(Math.random() * options.length)]; // apeuré : au hasard
+    const forward = graph.adj[g.to].filter(function (n) { return n !== g.from; });
+    if (powerMode) {
+      if (!forward.length) return g.from;
+      return forward[Math.floor(Math.random() * forward.length)];
+    }
     const target = ghostTarget(g);
     const field = targetField(g.p.name, target);
-    let best = options[0], bestD = Infinity;
-    options.forEach(function (n) {
-      // Distance par les rues ; à vol d'oiseau si la cible est hors de portée
-      const d = isFinite(field[n]) ? field[n] : 1e6 + Math.hypot(graph.x[n] - target[0], graph.y[n] - target[1]);
-      if (d < bestD) { bestD = d; best = n; }
+    const reachable = graph.adj[g.to].filter(function (n) { return isFinite(field[n]); });
+    if (reachable.length) {
+      return reachable.reduce(function (a, b) { return field[b] < field[a] ? b : a; });
+    }
+    // Cible hors de portée du calcul : on se rapproche à vol d'oiseau, sans demi-tour
+    const options = forward.length ? forward : [g.from];
+    return options.reduce(function (a, b) {
+      const da = Math.hypot(graph.x[a] - target[0], graph.y[a] - target[1]);
+      const db = Math.hypot(graph.x[b] - target[0], graph.y[b] - target[1]);
+      return db < da ? b : a;
     });
-    return best;
+  }
+
+  // Au milieu d'une rue : demi-tour si la cible est maintenant plus près dans l'autre sens
+  // (ex : tu viens de passer derrière le fantôme)
+  function maybeTurnAround(g) {
+    const field = targetField(g.p.name, ghostTarget(g));
+    const viaTo = field[g.to] + (g.len - g.s);
+    const viaFrom = field[g.from] + g.s;
+    if (isFinite(viaFrom) && viaFrom + 1 < viaTo) reverseGhost(g);
   }
 
   function advanceGhost(g, distance) {
@@ -200,9 +210,10 @@ export const ghostsScript = /* js */ `
   // PAS devant lui (sinon le fantôme lui tomberait dessus sans prévenir).
   function pickSpawnNode() {
     const p = playerLocal();
-    const playerNode = nearestNodeFast(p[0], p[1]);
+    const playerNode = nearestMainNode(p[0], p[1]);
     if (playerNode < 0) return -1;
-    const dMin = GHOST_CFG.spawnDistanceM[0], dMax = GHOST_CFG.spawnDistanceM[1];
+    const dMin = GHOST_CFG.spawnDistanceM[0] * GHOST_SPAWN_DISTANCE_FACTOR;
+    const dMax = GHOST_CFG.spawnDistanceM[1] * GHOST_SPAWN_DISTANCE_FACTOR;
     const byStreet = dijkstra(playerNode, dMax); // Infinity = trop loin ou injoignable
     const all = [], notAhead = [];
     for (let i = 0; i < graph.x.length; i++) {
@@ -256,6 +267,12 @@ export const ghostsScript = /* js */ `
     ghosts.splice(index, 1);
   }
 
+  // Nombre de fantômes en même temps : réglage du parcours + GHOST_EXTRA_ACTIVE
+  // (4 au maximum : un par personnalité). Même calcul dans CourseSelectScreen (ghostCount).
+  function maxGhosts() {
+    return Math.min(PERSONALITIES.length, GHOST_CFG.maxActive + GHOST_EXTRA_ACTIVE);
+  }
+
   // Nombre aléatoire entre range[0] et range[1]
   function randomBetween(range) {
     return range[0] + Math.random() * (range[1] - range[0]);
@@ -263,11 +280,11 @@ export const ghostsScript = /* js */ `
 
   // Fait apparaître un fantôme si c'est l'heure, qu'il reste de la place et que le graphe est prêt.
   function maybeSpawnGhost(now) {
-    if (!graph.ready || ghosts.length >= GHOST_CFG.maxActive || now < nextSpawnAt) return;
+    if (!graph.ready || ghosts.length >= maxGhosts() || now < nextSpawnAt) return;
     const node = pickSpawnNode();
     if (node < 0) { nextSpawnAt = now + 3000; return; } // aucun endroit possible : on réessaie dans 3 s
     spawnGhost(node);
-    nextSpawnAt = now + randomBetween(GHOST_CFG.spawnEverySec) * 1000;
+    nextSpawnAt = now + randomBetween(GHOST_CFG.spawnEverySec) * GHOST_SPAWN_INTERVAL_FACTOR * 1000;
   }
 
   // Un fantôme a rejoint le joueur.
@@ -309,8 +326,9 @@ export const ghostsScript = /* js */ `
       const g = ghosts[i];
       // Vitesse minimale : sinon, si tu t'arrêtes, ils se traînent depuis l'autre bout du quartier
       const pursuit = (GHOST_CFG.baseSpeedMps + GHOST_CFG.pursuitFactor * playerSpeed) * GHOST_SPEED_FACTOR;
-      let speed = Math.max(GHOST_MIN_SPEED_MPS, pursuit) * g.factor;
+      let speed = Math.min(GHOST_MAX_SPEED_MPS, Math.max(GHOST_MIN_SPEED_MPS, pursuit)) * g.factor;
       if (powerMode) speed *= GHOST_FRIGHTENED_SPEED;
+      if (!powerMode) maybeTurnAround(g);
       advanceGhost(g, speed * dt);
       const pos = ghostPosition(g);
       g.marker.setLngLat(localToLngLat(pos[0], pos[1]));

@@ -21,10 +21,8 @@ export const hudScript = /* js */ `
 
   function updateHUD() {
     document.getElementById('score').textContent = '🟡 ' + score;
-    // Course : distance à l'arrivée ; quartier : pastilles mangées / objectif
-    document.getElementById('distance').textContent = IS_QUARTER
-      ? '🎯 ' + runStats.pelletsEaten + '/' + quarterGoal
-      : '🏁 ' + Math.round(distanceMeters(lastLat, lastLng, END_LAT, END_LNG)) + ' m';
+    const d = Math.round(distanceMeters(lastLat, lastLng, END_LAT, END_LNG));
+    document.getElementById('distance').textContent = '🏁 ' + d + ' m';
     const timerEl = document.getElementById('timer');
     timerEl.textContent = '⏱️ ' + formatTime(timeLeft);
     timerEl.classList.toggle('low', timeLeft <= 30);

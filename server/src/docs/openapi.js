@@ -301,7 +301,7 @@ export const openapi = {
                 properties: {
                   id: { type: 'string', example: 'swagger-test-1' },
                   playerId: { type: 'string', example: 'p-swagger' },
-                  courseId: { type: 'string', example: 'ponton-t', description: 'Identifiant du parcours, ou "quartier" pour le mode Quartier libre' },
+                  courseId: { type: 'string', example: 'ponton-t' },
                 },
               },
               ref('RunResult'),

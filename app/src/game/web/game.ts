@@ -26,7 +26,6 @@ export const gameScript = /* js */ `
 
   function triggerWin() {
     hasWon = true;
-    if (IS_QUARTER) document.querySelector('#victory .overlay-box').firstChild.textContent = '🎉 QUARTIER NETTOYÉ ! 🎉';
     document.getElementById('finalScoreWin').textContent = 'Score final : ' + score;
     document.getElementById('victory').classList.add('show');
     sendGameOver(true);
@@ -75,10 +74,7 @@ export const gameScript = /* js */ `
     updatePlayerProgress(lat, lng);
     eatNearbyPellets(lat, lng);
     updateFruit(Date.now());
-    // Victoire : arrivée atteinte (course) ou assez de pastilles mangées (quartier)
-    if (IS_QUARTER ? runStats.pelletsEaten >= quarterGoal : distanceMeters(lat, lng, END_LAT, END_LNG) < WIN_RADIUS_M) {
-      triggerWin();
-    }
+    if (distanceMeters(lat, lng, END_LAT, END_LNG) < WIN_RADIUS_M) triggerWin();
     updateHUD();
     updateNavIndicator(lat, lng);
   }
@@ -127,8 +123,7 @@ export const gameScript = /* js */ `
 
   // Appelée par React Native (boutons de GameScreen). mps = vitesse en m/s, 0 = pause.
   window.setSimSpeed = function (mps) {
-    // Il faut un tracé à suivre (course), ou le graphe des rues pour le pilote automatique (quartier)
-    if ((IS_QUARTER ? !graph.ready : !routeCoords.length) || isGameOver()) return;
+    if (!routeCoords.length || isGameOver()) return;
     if (!simStarted) {
       simStarted = true;
       simProgress = playerProgress; // on part de là où est le joueur sur le tracé
@@ -146,12 +141,6 @@ export const gameScript = /* js */ `
     const dt = (now - simLastStep) / 1000;
     simLastStep = now;
     if (isGameOver() || simSpeed === 0) return; // en pause : plus de position, comme un joueur arrêté
-    // Quartier : le pilote automatique va de pastille en pastille par les rues (quarter.ts)
-    if (IS_QUARTER) {
-      const q = botStep(simSpeed * dt); // [longitude, latitude]
-      movePlayerTo(q[1], q[0]);
-      return;
-    }
     simProgress = Math.min(simProgress + simSpeed * dt, routeLength);
     const pt = pointAtProgress(simProgress); // [longitude, latitude]
     movePlayerTo(pt[1], pt[0]);

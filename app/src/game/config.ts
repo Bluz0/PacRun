@@ -31,15 +31,7 @@ export const GAME_CONFIG = {
   // --- Arrivée ---
   WIN_RADIUS_M: 20,               // distance à l'arrivée pour gagner
 
-  // --- Mode "Quartier libre" (pastilles sur toutes les rues autour du départ) ---
-  QUARTER_RADIUS_M: 300,          // rayon (par les rues) de la zone couverte de pastilles
-  QUARTER_MIN_PELLETS: 50,        // en dessous (quartier peu dense), la zone s'agrandit de 100 m...
-  QUARTER_MAX_RADIUS_M: 600,      // ... jusqu'à ce rayon maximum
-  QUARTER_PELLET_SPACING_M: 35,   // espace entre deux pastilles dans les rues
-  QUARTER_GOAL_RATIO: 0.35,       // part des pastilles à manger pour gagner (35 %)
-  QUARTER_POWER_PELLETS: 4,       // nombre de pastilles de pouvoir, placées sur des carrefours
-
-  // --- Fruits bonus (les deux modes) ---
+  // --- Fruits bonus ---
   FRUIT_EVERY_SEC: [45, 75],      // intervalle aléatoire entre deux fruits
   FRUIT_LIFETIME_S: 30,           // durée avant que le fruit disparaisse
   FRUIT_DISTANCE_M: [80, 200],    // distance d'apparition (par les rues)
@@ -47,21 +39,27 @@ export const GAME_CONFIG = {
   FRUIT_TIME_BONUS_S: 15,
 
   // --- Fantômes ---
-  GHOST_CATCH_RADIUS_M: 10,       // écart (le long du tracé) à partir duquel il t'attrape
+  GHOST_CATCH_RADIUS_M: 10,       // distance (à vol d'oiseau) à partir de laquelle un fantôme t'attrape
   GHOST_SCORE_PENALTY: 50,        // pièces perdues quand tu te fais attraper
   GHOST_TIME_PENALTY_S: 10,       // secondes perdues
   GHOST_GRACE_MS: 4000,           // immunité après une capture (évite l'enchaînement)
   GHOST_EAT_SCORE: 200,           // bonus si tu manges un fantôme en mode pouvoir
-  GHOST_SPEED_FACTOR: 1.25,       // multiplie la vitesse de poursuite de TOUS les parcours (1 = réglages du serveur)
+  GHOST_SPEED_FACTOR: 1.5,        // multiplie la vitesse de poursuite de TOUS les parcours (1 = réglages du serveur)
+  GHOST_MAX_SPEED_MPS: 4.5,       // vitesse maximale des fantômes (16 km/h) : en sprintant au-delà, tu les sèmes
   GHOST_MIN_SPEED_MPS: 2.0,       // vitesse minimale des fantômes (marche rapide), même si tu t'arrêtes
   GHOST_FRIGHTENED_SPEED: 0.6,    // vitesse des fantômes apeurés (mode pouvoir), en part de la normale
-  GHOST_SCATTER_OFFSET_M: 150,    // en dispersion, chaque fantôme vise un coin à 150 m de toi
-  // Alternance des modes, en secondes (comme le Pac-Man original) : la dernière ligne dure
-  // jusqu'à la fin de la partie. "scatter" = dispersion (répit), "chase" = chasse.
+  GHOST_SCATTER_OFFSET_M: 80,     // en dispersion, chaque fantôme vise un coin à 80 m de toi
+  // Alternance des modes, en secondes : la dernière ligne dure jusqu'à la fin de la partie.
+  // "scatter" = dispersion (court répit), "chase" = chasse.
   GHOST_MODE_SCHEDULE: [
-    ['scatter', 7], ['chase', 20],
-    ['scatter', 7], ['chase', 20],
-    ['scatter', 5], ['chase', 20],
+    ['scatter', 5], ['chase', 30],
     ['scatter', 5], ['chase', 0],
   ],
+  GHOST_AMBUSH_CLOSE_M: 70,       // Pinky et Inky foncent droit sur toi en dessous de cette distance
+  GHOST_CLYDE_SHY_M: 40,          // Clyde repart vers son coin en dessous de cette distance
+
+  // Nombre de fantômes : s'ajoute aux réglages de chaque parcours (serveur)
+  GHOST_EXTRA_ACTIVE: 1,          // +1 fantôme en même temps sur chaque parcours (4 au maximum)
+  GHOST_SPAWN_INTERVAL_FACTOR: 0.5, // délais d'apparition 2 fois plus courts
+  GHOST_SPAWN_DISTANCE_FACTOR: 0.6, // apparition plus près de toi (60 % de la distance réglée pour le parcours)
 };

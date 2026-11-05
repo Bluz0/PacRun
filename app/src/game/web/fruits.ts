@@ -2,7 +2,6 @@
 // Fruits bonus, comme dans le Pac-Man original : un fruit apparaît dans une rue voisine
 // (80 à 200 m par les rues), rapporte des points et du temps, et disparaît au bout de 30 s.
 // Il vaut un détour... si les fantômes te laissent passer.
-// En mode quartier, la flèche de direction (en bas à droite) t'y guide.
 
 export const fruitsScript = /* js */ `
   const FRUITS = ['🍒', '🍓', '🍊', '🍎', '🍈', '🔔', '🗝️']; // dans l'ordre des niveaux de l'original
@@ -15,7 +14,7 @@ export const fruitsScript = /* js */ `
   }
 
   function spawnFruit(now) {
-    const p = playerLocal(), playerNode = nearestNodeFast(p[0], p[1]);
+    const p = playerLocal(), playerNode = nearestMainNode(p[0], p[1]);
     if (playerNode < 0) return;
     const dMin = FRUIT_DISTANCE_M[0], dMax = FRUIT_DISTANCE_M[1];
     const byStreet = dijkstra(playerNode, dMax);
@@ -66,23 +65,5 @@ export const fruitsScript = /* js */ `
         removeFruit(now);
       }
     }
-    updateFruitIndicator();
-  }
-
-  // Mode quartier : la flèche de direction pointe vers le fruit
-  function updateFruitIndicator() {
-    if (!IS_QUARTER) return;
-    const box = document.getElementById('nav-indicator');
-    if (!fruit) { box.style.display = 'none'; return; }
-    const p = playerLocal();
-    const dx = fruit.x - p[0], dy = fruit.y - p[1];
-    const bearing = Math.atan2(dx, dy) * 180 / Math.PI;
-    // La carte tourne avec le joueur : on oriente la flèche par rapport à sa direction
-    const icon = document.getElementById('arrow-icon');
-    icon.innerHTML = ARROW_SVG;
-    icon.style.transform = 'rotate(' + (bearing - currentBearing) + 'deg)';
-    const secondsLeft = Math.max(0, Math.ceil((fruit.expiresAt - Date.now()) / 1000));
-    document.getElementById('nav-dist').textContent = fruit.emoji + ' ' + Math.round(Math.hypot(dx, dy)) + ' m · ' + secondsLeft + 's';
-    box.style.display = 'flex';
   }
 `;

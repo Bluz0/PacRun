@@ -23,11 +23,11 @@ export const graphScript = /* js */ `
   function localToLngLat(x, y) { return [START_LNG + x / M_PER_DEG_LNG, START_LAT + y / M_PER_DEG_LAT]; }
 
   // Le graphe : graph.x[i], graph.y[i] = position du nœud i ; graph.adj[i] = ses voisins
-  const graph = { x: [], y: [], adj: [], ready: false };
+  const graph = { x: [], y: [], adj: [], comp: null, main: 0, ready: false };
 
   const SNAP_M = 1.5;          // points fusionnés en dessous de cette distance
   const DEAD_END_JOIN_M = 4;   // impasse raccrochée à une rue à moins de 4 m
-  const ROUTE_JOIN_M = 10;     // tracé du parcours raccroché aux rues à moins de 10 m
+  const ROUTE_JOIN_M = 25;     // tracé du parcours raccroché aux rues à moins de 25 m
   const GRAPH_ZOOM = 15;       // niveau des tuiles lues (le plus détaillé du fichier)
 
   // Types de voies où peuvent passer les fantômes (calque "roads" de Protomaps)
@@ -155,6 +155,38 @@ export const graphScript = /* js */ `
     return best;
   }
 
+  // ---------- Réseau principal ----------
+  // Le graphe contient de petits "îlots" non reliés au reste (parking, bout de chemin privé...).
+  // Si le joueur est rattaché à un îlot, les fantômes ne peuvent pas l'atteindre et tournent
+  // en rond. On repère donc le plus grand bloc de rues reliées entre elles : le réseau principal.
+  function findMainNetwork() {
+    graph.comp = new Int32Array(graph.x.length).fill(-1);
+    const sizes = [];
+    for (let start = 0; start < graph.x.length; start++) {
+      if (graph.comp[start] !== -1) continue;
+      const label = sizes.length, stack = [start];
+      let size = 0;
+      graph.comp[start] = label;
+      while (stack.length) {
+        const n = stack.pop();
+        size++;
+        graph.adj[n].forEach(function (m) { if (graph.comp[m] === -1) { graph.comp[m] = label; stack.push(m); } });
+      }
+      sizes.push(size);
+    }
+    graph.main = sizes.indexOf(Math.max.apply(null, sizes));
+  }
+
+  // Nœud du réseau principal le plus proche (à moins de 40 m), sinon le plus proche tout court
+  function nearestMainNode(x, y) {
+    let best = -1, bestD = Infinity;
+    nodesNear(x, y, 40).forEach(function (n) {
+      const d = Math.hypot(graph.x[n] - x, graph.y[n] - y);
+      if (graph.comp[n] === graph.main && d < bestD) { bestD = d; best = n; }
+    });
+    return best >= 0 ? best : nearestNode(x, y);
+  }
+
   // ---------- Tuiles à lire : celles que traverse le parcours, et leurs voisines ----------
   function routeTiles() {
     const n = Math.pow(2, GRAPH_ZOOM), tiles = new Map();
@@ -192,6 +224,7 @@ export const graphScript = /* js */ `
       if (near.length) link(id, near.reduce(function (a, b) { return nodeDist(id, a) < nodeDist(id, b) ? a : b; }));
     });
 
+    findMainNetwork();
     graph.ready = true;
     console.log('Graphe des rues : ' + roads + ' rues, ' + graph.x.length + ' nœuds, en ' + (Date.now() - t0) + ' ms');
   }
