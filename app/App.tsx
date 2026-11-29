@@ -27,7 +27,7 @@ const App = () => {
     // En arrière-plan, dès l'ouverture : télécharge les parcours et leurs tracés
     // (gardés sur le téléphone pour jouer hors ligne) et envoie les parties en attente.
     getCourses();
-    flushPendingRuns();
+    flushPendingRuns(); // envoie les runs terminés mais pas encore synchronisés du mode hors ligne
   }, []);
 
   // Pendant la lecture (quelques millisecondes), écran vide aux couleurs de l'app

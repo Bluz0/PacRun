@@ -4,3 +4,5 @@ node_modules/
 
 # Secrets (adresse MongoDB, clés API)
 .env
+
+FICHIERS_PAR_SLIDE.md

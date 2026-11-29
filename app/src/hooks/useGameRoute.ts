@@ -22,8 +22,8 @@ async function prepareGameRoute(course: Course, start: PlayerLocation): Promise<
 
   // 1. Le parcours enregistré (serveur ou copie locale).
   //    S'il n'a jamais été téléchargé, la "piste" se résume au point d'arrivée.
-  const stored = await getCourseRoute(course.id);
-  const courseRoute: GameRoute =
+  const stored = await getCourseRoute(course.id); // le tracé
+  const courseRoute: GameRoute = //  le pt d'arrivée
     stored && stored.coordinates.length > 0
       ? stored
       : { coordinates: [[course.endZone.longitude, course.endZone.latitude]], steps: [] };
